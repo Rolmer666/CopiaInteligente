@@ -52,6 +52,15 @@ public static class Manual
             new("nota", "\"texto\"", "Añade una línea a «Notas»"),
             new("usar", "equipo o destino", "Si las opciones se cambiaron en los dos lados, cuáles valen"),
         ]),
+        new("programar", "[proyecto]", "Copia sola cada cierto tiempo, con el Programador de tareas de Windows. Sin proyecto, todos. Sin opciones, enseña lo programado", "Las tareas de Windows",
+        [
+            new("cada", "dia, sesion o 2h", "Cada cuánto: una vez al día, al iniciar sesión en Windows o cada tantas horas (de 1h a 23h). Sustituye lo que hubiera para lo mismo"),
+            new("a", "20:00", "La hora, con `--cada dia`"),
+            new("pausar", null, "Deja de copiar sin perder el horario"),
+            new("reanudar", null, "Vuelve a activarla"),
+            new("ahora", null, "La ejecuta en este momento, sin esperar a que acabe"),
+            new("quitar", null, "La quita. No borra archivos"),
+        ]),
         new("historial", "[proyecto]", "Copias hechas y qué se puede recuperar", "Nada", []),
         new("restaurar", "<copia> [archivos]", "Recupera archivos de una copia del historial. Sin archivos, todos", "Este equipo",
             [new("lado", "equipo o destino", "De qué lado era lo guardado, si la copia guardó los dos"), new("simular", null, "Enseña lo que haría, sin tocar nada"), new("si", null, "No pide confirmación")]),
@@ -97,13 +106,13 @@ public static class Manual
         s.AppendLine("#### Automatizar").AppendLine();
         s.AppendLine("Al terminar una tarea o al compilar, en PowerShell y desde la carpeta del proyecto. No borra nada y se salta los conflictos:").AppendLine();
         s.AppendLine("```powershell").AppendLine("& \"$env:LOCALAPPDATA\\CopiaInteligente\\copia.exe\" llevar --si").AppendLine("if ($LASTEXITCODE -ne 0) { \"Revisa la copia: código $LASTEXITCODE\" }").AppendLine("```").AppendLine();
-        s.AppendLine("Todos los proyectos a una hora fija, con el Programador de tareas de Windows. Se ejecuta con tu sesión iniciada, porque las contraseñas guardadas son de tu usuario:").AppendLine();
-        s.AppendLine("```powershell").AppendLine("$accion = New-ScheduledTaskAction -Execute \"$env:LOCALAPPDATA\\CopiaInteligente\\copia.exe\" -Argument \"sincronizar --todos --si\"");
-        s.AppendLine("Register-ScheduledTask \"Copia inteligente\" -Action $accion -Trigger (New-ScheduledTaskTrigger -Daily -At 20:00)").AppendLine("```").AppendLine();
+        s.AppendLine("A una hora fija o cada cierto tiempo:").AppendLine();
+        s.AppendLine("```powershell").AppendLine("& \"$env:LOCALAPPDATA\\CopiaInteligente\\copia.exe\" programar --cada dia --a 20:00").AppendLine("```").AppendLine();
+        s.AppendLine("Lo programado copia lo mismo que `sincronizar --todos --si`, o solo un proyecto si lo dices: no borra nada y no toca un proyecto con conflictos. Funciona con tu sesión de Windows iniciada, sin abrir ninguna ventana, y solo avisa si hay algo que revisar. Las contraseñas tienen que estar guardadas.").AppendLine();
         s.AppendLine("Desde otro programa, usa `--json` y mira el código de salida. Antes de automatizar, prueba la misma orden con `--simular`.").AppendLine();
         s.AppendLine("#### Reglas para una IA que use copia.exe").AppendLine();
         s.AppendLine("1. Empieza por `copia estado`. Antes de copiar usa `--simular` y enseña el resultado al desarrollador.");
-        s.AppendLine("2. No uses `--borrar`, `--conflictos destino`, `--conflictos equipo`, `--conflictos reciente`, `--recuperar`, `--si`, `quitar`, `restaurar` ni `actualizar` sin que te lo pida. Excepción: puedes usar `--si` en la orden exacta que autoricen las «Notas» de este archivo.");
+        s.AppendLine("2. No uses `--borrar`, `--conflictos destino`, `--conflictos equipo`, `--conflictos reciente`, `--recuperar`, `--si`, `quitar`, `programar`, `restaurar` ni `actualizar` sin que te lo pida. Excepción: puedes usar `--si` en la orden exacta que autoricen las «Notas» de este archivo.");
         s.AppendLine("3. Si sale el código 4, no intentes saltártelo: explica la reserva, el límite o el bloqueo.");
         s.AppendLine("4. Las contraseñas no se escriben en los comandos. Si falta una, el desarrollador la escribe en la ventana o en su terminal.");
         return s.ToString();

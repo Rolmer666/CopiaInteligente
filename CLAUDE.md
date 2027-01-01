@@ -4,7 +4,7 @@ Sincronizador de carpetas de proyectos para Windows. Qué leer según la tarea: 
 
 ## Mapa
 - `src/Motor/`: comparar, copiar, versiones, `copia.md`. Sin interfaz. `IAlmacen` es la interfaz de cada destino; `Carpeta` sirve para local y SMB; `Sftp`, para SFTP.
-- `src/Comun/`: lo que comparten ventana y línea de comandos. `Ajustes.cs`: configuración, contraseñas y conexión por prioridad. `Todos.cs`: comparar y sincronizar todos. `Estado.cs`: estado de un proyecto encontrado. `Alta.cs`: añadir diciendo si es proyecto o carpeta normal. `DatosFicha.cs`: lo que dice `copia.md` para las listas. `Actualizador.cs`: versiones nuevas de GitHub.
+- `src/Comun/`: lo que comparten ventana y línea de comandos. `Ajustes.cs`: configuración, contraseñas y conexión por prioridad. `Todos.cs`: comparar y sincronizar todos. `Estado.cs`: estado de un proyecto encontrado. `Alta.cs`: añadir diciendo si es proyecto o carpeta normal. `DatosFicha.cs`: lo que dice `copia.md` para las listas. `Actualizador.cs`: versiones nuevas de GitHub. `Programacion.cs`: copias programadas con el Programador de tareas de Windows.
 - `src/Cli/`: línea de comandos, `copia.exe`. Sus órdenes se definen en `src/Motor/Manual.cs`.
 - `src/CopiaInteligente/`: ventana WPF, .NET 10. `Demo.cs`: demostración con archivos inventados.
 - `pruebas/Motor.Pruebas/`: pruebas del motor en carpetas temporales.
@@ -23,6 +23,7 @@ Sincronizador de carpetas de proyectos para Windows. Qué leer según la tarea: 
 - Probar las carpetas normales: `--carpetas <carpeta de resultados>`.
 - Probar las decisiones en bloque y el tema: `--bloque <carpeta de resultados>`.
 - Publicar la versión en GitHub, solo si el usuario lo pide: confirma los cambios con git y ejecuta `distribuir\publicar.ps1`.
+- Probar las copias programadas: `--programadas <carpeta de resultados>` y `Motor.Pruebas.exe --programadas <ruta de copia.exe>`. Crean tareas de Windows y las quitan.
 - Probar los avisos: `--dialogos <carpeta de resultados>`.
 - Pruebas del motor (segundos): `dotnet run --project pruebas\Motor.Pruebas -c Release`. Rendimiento: añade `-- --rendimiento 3000`, `-- --rendimiento-sftp 600` o `-- --hilos local 400`.
 

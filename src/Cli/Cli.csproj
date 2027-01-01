@@ -4,7 +4,7 @@
     <TargetFramework>net10.0-windows</TargetFramework>
     <RootNamespace>CopiaInteligente.Cli</RootNamespace>
     <AssemblyName>copia</AssemblyName>
-    <Version>0.1.10</Version>
+    <Version>0.1.11</Version>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <ApplicationIcon>..\CopiaInteligente\logo.ico</ApplicationIcon>
@@ -16,6 +16,8 @@
     <TrimMode>partial</TrimMode>
     <JsonSerializerIsReflectionEnabledByDefault>true</JsonSerializerIsReflectionEnabledByDefault>
     <SuppressTrimAnalysisWarnings>true</SuppressTrimAnalysisWarnings>
+    <!-- El Programador de tareas se maneja por COM, que al recortar se quita. -->
+    <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
     <PublishReadyToRun>true</PublishReadyToRun>
     <DebugType>none</DebugType>
     <SatelliteResourceLanguages>es</SatelliteResourceLanguages>

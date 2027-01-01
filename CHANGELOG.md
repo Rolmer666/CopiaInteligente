@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.11] - 2027-01-01
+
+- Copias programadas: todos los proyectos o solo uno, cada día a una hora, cada varias horas o al iniciar sesión. Se eligen en la sección nueva «Copias programadas», que enseña la próxima copia, el último resultado y las últimas ejecuciones. Se pueden pausar, ejecutar ahora, cambiar y quitar.
+- Las hace Windows sin abrir ninguna ventana, aunque el programa esté cerrado. No borran nada, no tocan un proyecto con conflictos y respetan `copia.md`.
+- Solo avisan si hay algo que revisar, y como mucho una vez al día por el mismo problema. Al pulsar el aviso se abre el programa.
+- `copia programar` hace lo mismo desde la línea de comandos. Sustituye a la receta de PowerShell del manual: si la usabas, borra esa tarea para no copiar dos veces.
+
 ## [0.1.10] - 2027-01-01
 
 - «Comparar por contenido», en Revisar diferencias, va en rojo para distinguirlo de «Volver a comparar»: lee todos los archivos y tarda más.

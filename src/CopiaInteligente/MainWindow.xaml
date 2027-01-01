@@ -18,6 +18,7 @@
           <RadioButton x:Name="NavProj" Style="{StaticResource Nav}" Content="Proyectos y carpetas" IsChecked="True" Checked="Navegar"/>
           <RadioButton x:Name="NavDiff" Style="{StaticResource Nav}" Content="Revisar diferencias" IsEnabled="False" Checked="Navegar"/>
           <RadioButton x:Name="NavSync" Style="{StaticResource Nav}" Content="Sincronizar" IsEnabled="False" Checked="Navegar"/>
+          <RadioButton x:Name="NavProg" Style="{StaticResource Nav}" Content="Copias programadas" Checked="Navegar"/>
           <RadioButton x:Name="NavHist" Style="{StaticResource Nav}" Content="Historial y versiones" Checked="Navegar"/>
           <RadioButton x:Name="NavOpc" Style="{StaticResource Nav}" Content="Opciones" Checked="Navegar"/>
           <RadioButton x:Name="NavHilos" Style="{StaticResource Nav}" Content="Hilos de copia" Checked="Navegar"/>
@@ -191,6 +192,31 @@
             <TextBox x:Name="CajaNotas" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="76" MaxHeight="240" VerticalScrollBarVisibility="Auto" Margin="0,10,0,0" TextChanged="EscribirNotas" AutomationProperties.Name="Notas"/></StackPanel></Border>
           <Expander Header="Ver cómo queda copia.md" Margin="0,0,0,4"><StackPanel><ItemsControl x:Name="PreviaOpc" Focusable="False"><ItemsControl.ItemTemplate><DataTemplate><Border Background="{Binding Fondo}" HorizontalAlignment="Left" CornerRadius="3" Padding="4,1"><TextBlock Text="{Binding Texto}" FontFamily="Consolas" FontSize="12" TextWrapping="Wrap"/></Border></DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
             <TextBlock Text="En verde, lo que cambia. El historial no se edita: cada copia añade su parte y conserva lo anterior." Style="{StaticResource Sub}" Margin="0,8,0,0"/></StackPanel></Expander>
+        </StackPanel></ScrollViewer>
+      </DockPanel>
+      <DockPanel x:Name="VistaProg" Visibility="Collapsed">
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,14,14"><Button x:Name="BotonProgramar" DockPanel.Dock="Right" Content="Programar copia…" VerticalAlignment="Center" Click="Programar" Background="{DynamicResource AccentFillColorDefaultBrush}" Foreground="{DynamicResource TextOnAccentFillColorPrimaryBrush}"/>
+          <StackPanel><TextBlock Text="Copias programadas" FontSize="26" FontWeight="SemiBold"/><TextBlock Text="Se hacen solas, aunque esta ventana esté cerrada. Solo en este equipo." Style="{StaticResource Sub}" Margin="0,4,0,0"/></StackPanel></DockPanel>
+        <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False"><StackPanel Margin="0,0,14,0">
+          <Border x:Name="SinProg" Style="{StaticResource Panel}"><StackPanel><TextBlock x:Name="SinProgTitulo" Style="{StaticResource Pregunta}"/><TextBlock x:Name="SinProgTexto" TextWrapping="Wrap" Margin="0,6,0,0"/>
+            <Button x:Name="SinProgBoton" Content="Programar copia…" HorizontalAlignment="Left" Margin="0,12,0,0" Click="Programar" Background="{DynamicResource AccentFillColorDefaultBrush}" Foreground="{DynamicResource TextOnAccentFillColorPrimaryBrush}"/></StackPanel></Border>
+          <ItemsControl x:Name="ListaProg" Focusable="False"><ItemsControl.ItemTemplate><DataTemplate><Border Style="{StaticResource Panel}"><StackPanel>
+            <DockPanel><CheckBox DockPanel.Dock="Right" Content="Activa" MinWidth="0" IsChecked="{Binding Activa, Mode=OneTime}" Click="ActivarProg" VerticalAlignment="Center" AutomationProperties.Name="{Binding Lectura}"/>
+              <StackPanel><TextBlock Text="{Binding Nombre}" Style="{StaticResource Pregunta}"/><TextBlock Text="{Binding Cuando}"/></StackPanel></DockPanel>
+            <Border Visibility="{Binding VerPerdida}" Style="{StaticResource Caja}" Background="#34D78C14" BorderBrush="#81540C" Padding="12,8" Margin="0,10,0,0"><TextBlock TextWrapping="Wrap" Text="El programa ya no está donde estaba, así que no se copia. Pulsa «Cambiar…» y guarda."/></Border>
+            <Grid Margin="0,12,0,0"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/><ColumnDefinition Width="1.5*"/></Grid.ColumnDefinitions>
+              <Border Style="{StaticResource Caja}" BorderBrush="#80000000" Padding="12,8"><StackPanel><TextBlock Text="Próxima copia" Style="{StaticResource Sub}"/><TextBlock Text="{Binding Proxima}" FontWeight="SemiBold" TextWrapping="Wrap"/></StackPanel></Border>
+              <Border Grid.Column="1" Style="{StaticResource Caja}" BorderBrush="#80000000" Padding="12,8" Margin="10,0"><StackPanel><TextBlock Text="Última copia" Style="{StaticResource Sub}"/><TextBlock Text="{Binding Ultima}" FontWeight="SemiBold" TextWrapping="Wrap"/></StackPanel></Border>
+              <Border Grid.Column="2" Style="{StaticResource Caja}" Background="{Binding Tono.Fondo}" BorderBrush="{Binding Tono.Marco}" Padding="12,8"><StackPanel><TextBlock Text="Resultado" Style="{StaticResource Sub}"/><TextBlock Text="{Binding Resultado}" FontWeight="SemiBold" TextWrapping="Wrap"/></StackPanel></Border></Grid>
+            <ItemsControl ItemsSource="{Binding Pegas}" Focusable="False"><ItemsControl.ItemTemplate><DataTemplate><DockPanel Margin="0,8,0,0"><Button DockPanel.Dock="Right" Content="{Binding Boton}" Visibility="{Binding Ver}" Padding="12,5" Margin="12,0,0,0" VerticalAlignment="Center" Click="ArreglarPega"/>
+              <TextBlock TextWrapping="Wrap" VerticalAlignment="Center"><Run FontWeight="SemiBold" Text="{Binding Nombre, Mode=OneWay}"/><Run Text="{Binding Motivo, Mode=OneWay}"/></TextBlock></DockPanel></DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+            <DockPanel Margin="0,12,0,0" LastChildFill="False"><Button DockPanel.Dock="Right" Content="Quitar" Click="QuitarProg"/><Button Content="Ejecutar ahora" IsEnabled="{Binding Libre}" Click="EjecutarProg" Margin="0,0,8,0"/><Button Content="Cambiar…" Click="CambiarProg"/></DockPanel>
+          </StackPanel></Border></DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+          <TextBlock x:Name="TituloEjec" Text="Últimas ejecuciones" FontWeight="SemiBold" Margin="0,8,0,8"/>
+          <Border x:Name="CajaEjec" Style="{StaticResource Panel}" Padding="16,6"><ItemsControl x:Name="ListaEjec" Focusable="False"><ItemsControl.ItemTemplate><DataTemplate>
+            <Grid Margin="0,5"><Grid.ColumnDefinitions><ColumnDefinition Width="170"/><ColumnDefinition/><ColumnDefinition Width="1.8*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+              <TextBlock Text="{Binding Cuando}" VerticalAlignment="Center"/><TextBlock Grid.Column="1" Text="{Binding Nombre}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="0,0,12,0"/><TextBlock Grid.Column="2" Text="{Binding Texto}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+              <Border Grid.Column="3" Style="{StaticResource Caja}" Background="{Binding Tono.Fondo}" BorderBrush="{Binding Tono.Marco}" Padding="8,2" Margin="12,0,0,0" VerticalAlignment="Center"><TextBlock Text="{Binding Etiqueta}" FontSize="12"/></Border></Grid></DataTemplate></ItemsControl.ItemTemplate></ItemsControl></Border>
         </StackPanel></ScrollViewer>
       </DockPanel>
       <DockPanel x:Name="VistaHilos" Visibility="Collapsed">

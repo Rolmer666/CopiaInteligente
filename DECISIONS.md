@@ -60,3 +60,8 @@ Todas del 2026-12-31. «Usuario» indica que la tomó quien encarga el programa;
 | El código está en un repositorio público | Con uno privado, cada equipo necesitaría una clave de GitHub para actualizarse. Lo decidió el usuario |
 | El repositorio git se guarda fuera de OneDrive | OneDrive puede dañar `.git` al sincronizarlo a la vez que git escribe |
 | Compilación fuera de OneDrive | Evita sincronizar miles de archivos intermedios (`Directory.Build.props`) |
+| El horario lo guarda el Programador de tareas de Windows, no los ajustes | Un solo sitio, que es el que manda. Un programa propio siempre abierto gastaría memoria |
+| Las copias programadas las hace `CopiaInteligente.exe --programada`, no `copia.exe` | Un programa de consola abre una ventana negra y, al tenerla, cree que hay alguien delante y pregunta |
+| Lo programado solo funciona con la sesión iniciada | Sin ella habría que guardar la contraseña de Windows en la tarea. Lo aceptó el usuario |
+| Lo programado no toca proyectos con conflictos y solo avisa si hay problemas | Lo decidió el usuario |
+| No se copia al cambiar un archivo | Obliga a tener un programa siempre abierto. Lo aceptó el usuario |

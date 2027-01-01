@@ -7,6 +7,7 @@
 - `copia.exe` no acepta contraseñas como argumento, porque quedarían en el historial de la terminal. Las pide ocultas, y si no hay nadie delante termina con un error. Una huella cambiada solo se acepta en la ventana.
 - En SMB el programa no pide ni guarda credenciales.
 - «Sincronizar todos» no borra, no resuelve conflictos y no se salta reservas ni bloqueos, tampoco con `--si`.
+- Las copias programadas hacen lo mismo, con tu usuario y sin permisos de administrador. No preguntan: si falta una contraseña o cambia la huella de un servidor, no conectan y avisan. La tarea de Windows contiene la ruta del proyecto, pero ninguna contraseña.
 - Sin `--si`, `copia.exe` pregunta antes de copiar; sin `--borrar`, no propaga borrados. La reserva y el sentido de `copia.md` no se pueden saltar desde ahí.
 - `copia.md` y `LEEME-IA.md` no incluyen contraseñas, usuarios ni direcciones. Sí incluyen el nombre de los equipos.
 - Para enseñar el icono de un proyecto se abre un `.ico` o `.png` suyo de menos de 2 MB. No se descargan los que solo están en la nube.

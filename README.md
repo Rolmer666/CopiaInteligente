@@ -28,6 +28,7 @@ Si todavía no hay proyectos, **Ver una demostración** copia archivos inventado
 copia estado --todos      # cómo está cada proyecto
 copia traer --simular     # qué traería, sin tocar nada
 copia sincronizar --todos # todos los proyectos, menos los que tienen conflictos
+copia programar --cada dia --a 20:00 # lo mismo, solo, cada día
 copia sincronizar --borrar --en web/antiguo   # propaga los borrados, solo de esa carpeta
 copia ayuda               # todas las órdenes
 ```

@@ -26,7 +26,7 @@ public partial class MainWindow
 
     void Navegacion(bool libre)
     {
-        NavBuscar.IsEnabled = NavProj.IsEnabled = NavHilos.IsEnabled = libre;
+        NavBuscar.IsEnabled = NavProj.IsEnabled = NavProg.IsEnabled = NavHilos.IsEnabled = libre;
         NavHist.IsEnabled = NavOpc.IsEnabled = libre && Sitios.Count > 0;
     }
 
@@ -110,6 +110,7 @@ public partial class MainWindow
         var p = De(s);
         if (copia != null || !Preguntar(Mensajes.Quitar(p.Nombre))) return;
         ajustes.Proyectos.Remove(p);
+        if (!Programacion.Olvidar(p.Ruta)) Decir(Mensajes.Problema("No se ha podido quitar su copia programada", "Bórrala en el Programador de tareas de Windows, en la carpeta «Copia inteligente»."));
         recado = null;
         ajustes.Guardar();
         if (proyectoActivo == p) Soltar();

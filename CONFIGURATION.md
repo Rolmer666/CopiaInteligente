@@ -4,6 +4,8 @@
 
 Se cambian desde la ventana o con `copia.exe` y se guardan en `datos/ajustes.json`, junto al `.exe`. Si el archivo se daña, se conserva una copia `.danado-<fecha>` y se empieza de cero.
 
+El horario de las copias programadas no está ahí, sino en el Programador de tareas de Windows, en la carpeta `Copia inteligente`. `datos/programadas.json` guarda el resultado de las últimas 60, y `datos/programada.lock` existe solo mientras se hace una.
+
 | Dato | Notas |
 |---|---|
 | `Raices` | Carpetas donde buscar proyectos. Al principio, Documentos |

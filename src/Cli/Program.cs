@@ -96,7 +96,7 @@ static class Cli
             "estado" => Hay("todos") ? EstadoTodos() : Estado(), "diferencias" => Diferencias(),
             "traer" => Copiar(Sentido.Traer), "llevar" => Copiar(Sentido.Llevar), "sincronizar" => Copiar(Sentido.Sincronizar),
             "opciones" => VerOpciones(), "historial" => Historial(), "restaurar" => Restaurar(), "proyectos" => Proyectos(), "buscar" => Buscar(),
-            "anadir" => Anadir(), "quitar" => Quitar(), "destinos" => Destinos(), "conexiones" => VerConexiones(), "hilos" => Hilos(), "tema" => Tema(), "actualizar" => Actualizar(), _ => 5,
+            "programar" => Programar(), "anadir" => Anadir(), "quitar" => Quitar(), "destinos" => Destinos(), "conexiones" => VerConexiones(), "hilos" => Hilos(), "tema" => Tema(), "actualizar" => Actualizar(), _ => 5,
         };
     }
 
@@ -565,6 +565,59 @@ static class Cli
         }
     }
 
+    // ---------- Copias programadas ----------
+
+    static int Programar()
+    {
+        string? cual = sueltos.FirstOrDefault() ?? op.GetValueOrDefault("proyecto");
+        // Sin decir proyecto son todos, aunque la terminal esté dentro de uno.
+        string? ruta = cual == null ? null : Proyecto().Ruta;
+        string nombre = Programacion.Nombre(ajustes, ruta);
+        var pide = new[] { "cada", "pausar", "reanudar", "ahora", "quitar" }.Where(Hay).ToList();
+        if (pide.Count > 1) throw new Mal($"--{pide[0]} y --{pide[1]} no van juntas.");
+        if (Hay("a") && !Hay("cada")) throw new Mal("--a va con --cada dia.");
+        if (Hay("cada"))
+        {
+            string c = op["cada"].ToLowerInvariant().Replace('í', 'i').Replace('ó', 'o');
+            if (c != "dia" && Hay("a")) throw new Mal("--a solo vale con --cada dia.");
+            Horario h = c switch
+            {
+                "dia" => new(Cada.Dia, Horario.LeerHora(op.GetValueOrDefault("a") ?? throw new Mal("Falta la hora: --cada dia --a 20:00")) ?? throw new Mal("--a es una hora, como 20:00.")),
+                "sesion" => new(Cada.Sesion),
+                _ => c.EndsWith('h') && int.TryParse(c[..^1], out int n) && n is > 0 and < 24 ? new(Cada.Horas, Horas: n) : throw new Mal("--cada puede ser dia, sesion o unas horas, de 1h a 23h."),
+            };
+            Programacion.Guardar(ajustes, ruta, h);
+        }
+        var l = Programacion.Lista();
+        if (pide.Count == 1 && pide[0] != "cada")
+        {
+            var p = l.FirstOrDefault(x => Programacion.Igual(x.Ruta, ruta)) ?? throw new Mal($"No hay ninguna copia programada para {(ruta == null ? "todos los proyectos. Si es de uno, dilo" : $"«{nombre}»")}. Mira las que hay con: copia programar");
+            if (Hay("ahora")) { Programacion.Lanzar(ruta); Datos(new { lanzado = nombre }); Di($"{nombre}: en marcha. Para ver el resultado: copia programar"); return 0; }
+            if (Hay("quitar")) Programacion.Quitar(p); else Programacion.Activar(p, Hay("reanudar"));
+            l = Programacion.Lista();
+        }
+        var ver = l.Where(x => cual == null || Programacion.Igual(x.Ruta, ruta)).ToList();
+        var ultimas = Programacion.Ultimas();
+        string? marcha = Programacion.EnMarcha();
+        var filas = ver.Select(x => (x, u: ultimas.FirstOrDefault(u => Programacion.Igual(u.Ruta, x.Ruta)), ya: marcha != null && Programacion.Igual(marcha, x.Ruta ?? ""))).ToList();
+        Datos(filas.Select(f => new { proyecto = f.x.Ruta == null ? null : Programacion.Nombre(ajustes, f.x.Ruta), todos = f.x.Ruta == null, horario = f.x.Horario.Texto, activa = f.x.Activa, proxima = f.x.Proxima, copiando = f.ya, programaPerdido = f.x.Perdida,
+            ultima = f.u == null ? null : new { fecha = f.u.Fecha, bien = f.u.Bien, resultado = f.u.Texto, porRevisar = f.u.Pegas.Select(y => new { proyecto = y.Nombre, motivo = y.Motivo }) } }));
+        if (Hay("quitar")) Di($"{nombre}: ya no se copia sola. No se ha borrado ningún archivo.");
+        foreach (var (x, u, ya) in filas)
+        {
+            Di(Pinta(96, Programacion.Nombre(ajustes, x.Ruta)));
+            Di("  " + x.Horario.Texto + (!x.Activa ? " · " + Ambar("en pausa") : x.Proxima is { } d ? $" · próxima: {Programacion.Cuando(d).ToLowerInvariant()}" : ""));
+            if (x.Perdida) Di(Ambar("  El programa ya no está donde estaba: no se copia. Vuelve a programarla."));
+            if (ya) Di("  Copiando ahora");
+            else if (u != null) Di($"  Última: {Programacion.Cuando(u.Fecha).ToLowerInvariant()} · {(u.Bien ? Verde(u.Texto) : Ambar(u.Texto))}");
+            if (!ya && u is { Ruta: null }) foreach (var y in u.Pegas) Di(Ambar($"    {y.Nombre}: {y.Motivo}"));
+        }
+        if (l.Count == 0 && !Hay("quitar")) Di("No hay ninguna copia programada. Por ejemplo: copia programar --cada dia --a 20:00");
+        else if (ver.Count == 0 && !Hay("quitar")) Di($"«{nombre}» no está programado por separado.");
+        if (Hay("cada")) foreach (var (p, falta) in ajustes.Proyectos.Where(p => ruta == null || p.Ruta == ruta).Select(p => (p, Programacion.Falta(p))).Where(y => y.Item2 != null)) Di(Ambar($"{p.Nombre}: {falta}. Hasta entonces no se copiará."));
+        return 0;
+    }
+
     static int Quitar()
     {
         if (sueltos.Count == 0 && !Hay("proyecto")) throw new Mal("Di qué proyecto: copia quitar <proyecto>");
@@ -573,6 +626,7 @@ static class Cli
         ajustes.Guardar();
         Datos(new { quitado = p.Nombre });
         Di($"{p.Nombre} ya no está en la lista. No se ha borrado ningún archivo.");
+        if (!Programacion.Olvidar(p.Ruta)) Di(Ambar("No se ha podido quitar su copia programada: bórrala en el Programador de tareas de Windows."));
         return 0;
     }
 

@@ -424,11 +424,14 @@ public partial class MainWindow
         FileSystemEventHandler f = (_, _) => Dispatcher.InvokeAsync(Recargar);
         vigia.Changed += f; vigia.Created += f;
         vigia.Renamed += (_, _) => Dispatcher.InvokeAsync(Recargar);
+        vigia.Filters.Add(Programacion.Registro); vigia.Filters.Add(Programacion.Cerrojo);
+        vigia.Deleted += f;
         vigia.EnableRaisingEvents = true;
     }
 
     void Recargar()
     {
+        CambiaProgramadas();
         if (!ajustes.Releer()) return;
         PonerTema(ajustes.Tema, false);
         if (!raices.SequenceEqual(ajustes.Raices))

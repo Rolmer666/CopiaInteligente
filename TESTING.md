@@ -5,7 +5,8 @@ Solo con carpetas de prueba, nunca con proyectos reales. Los comandos están en 
 ## Automáticas
 
 - **Motor:** 120 comprobaciones en unos 35 s; en dos partes a la vez (`--parte 1/2` y `--parte 2/2`), unos 20 s. Casi todas se repiten en carpeta y en SFTP, contra un servidor local que se crea y se cierra solo. Las de SFTP necesitan Git para Windows (`sftp-server.exe`); si falta, se omiten y se avisa.
-- **Línea de comandos:** 154 comprobaciones en unos 30 s sobre el `copia.exe` publicado, con ajustes propios en una carpeta temporal: `Motor.Pruebas.exe --cli <ruta de copia.exe>`. Incluye SFTP, códigos de salida y ausencia de contraseñas en claro. Lo que se pregunta a una persona en la terminal no se prueba.
+- **Línea de comandos:** 155 comprobaciones en unos 30 s sobre el `copia.exe` publicado, con ajustes propios en una carpeta temporal: `Motor.Pruebas.exe --cli <ruta de copia.exe>`. Incluye SFTP, códigos de salida y ausencia de contraseñas en claro. Lo que se pregunta a una persona en la terminal no se prueba.
+- **Copias programadas:** 42 comprobaciones en unos 30 s: `Motor.Pruebas.exe --programadas <ruta de copia.exe>`, con `CopiaInteligente.exe` al lado. Crea tareas de Windows para una copia temporal del programa, hace que Windows lance una y las quita. Enseña un aviso de verdad durante un momento.
 - **Pantallas:** el `.exe` se maneja solo y deja capturas y un `.txt`. Usa ajustes temporales, no los tuyos.
 
 | Opción | Comprueba |
@@ -15,6 +16,7 @@ Solo con carpetas de prueba, nunca con proyectos reales. Los comandos están en 
 | `--buscar <carpeta> <resultados>` | Búsqueda de proyectos e iconos. Si la carpeta contiene un archivo `.prueba`, también copia y cambia los proyectos que encuentra, para comprobar sus estados: no lo pongas nunca en una carpeta real |
 | `--sincronizar <resultados>` | Pantallas de comparación y de copia, con la demostración |
 | `--bloque <resultados>` | Decidir en bloque, marcas, filtro, deshacer, ventana mínima y tema |
+| `--programadas <resultados>` | Programar, sustituir, pausar, cambiar y quitar copias, su resultado y los avisos. Crea tareas de Windows y las quita |
 | `--dialogos <resultados>` | Todos los avisos y confirmaciones |
 | `--medir <resultados>` | Arranque, RAM y CPU |
 
@@ -40,4 +42,4 @@ Segundos en copiar los mismos archivos, media de dos pasadas: `Motor.Pruebas.exe
 
 ## Sin probar
 
-Dos equipos reales, SMB y SFTP a través de una red, un NAS, cortes de red reales, cortes de corriente, las preguntas de `copia.exe` en una terminal y el manejo manual de las ventanas.
+Las copias programadas tras un apagado, una suspensión o con la pantalla bloqueada, pulsar su aviso, dos equipos reales, SMB y SFTP a través de una red, un NAS, cortes de red reales, cortes de corriente, las preguntas de `copia.exe` en una terminal y el manejo manual de las ventanas.

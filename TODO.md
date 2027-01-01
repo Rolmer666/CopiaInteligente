@@ -4,6 +4,7 @@
 
 - [ ] Poner la última versión a mano en los equipos que sigan con la 0.1.8 o anterior
 - [ ] Sincronizar una carpeta de prueba entre dos equipos reales
+- [ ] Tener una copia programada varios días, con apagados y suspensiones de por medio
 - [ ] Probar SMB y SFTP contra el servidor real, y medir ahí los hilos recomendados
 
 ## Mejoras posibles, sin decidir

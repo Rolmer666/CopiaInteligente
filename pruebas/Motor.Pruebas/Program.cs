@@ -12,6 +12,7 @@ string raiz = Path.Combine(Path.GetTempPath(), "copia-inteligente-pruebas-" + Gu
 Directory.CreateDirectory(raiz);
 if (args is ["--servidor"]) { using var se = new ServidorSftp(); Console.WriteLine($"{se.Puerto} {se.Clave}"); Console.In.ReadLine(); return 0; }
 if (args is ["--cli", var exeCli]) { try { return PruebasCli.Probar(raiz, exeCli); } finally { Thread.Sleep(300); Directory.Delete(raiz, true); } }
+if (args is ["--programadas", var exeProg]) { try { return PruebasProgramadas.Probar(raiz, exeProg); } finally { Thread.Sleep(300); Directory.Delete(raiz, true); } }
 if (args is ["--rendimiento-sftp", var cuantosS])
 {
     using var sr = new ServidorSftp(); string? hs = null;

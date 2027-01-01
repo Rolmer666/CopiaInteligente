@@ -149,7 +149,7 @@ static class PruebasCli
             x = C("sincronizar", "--todos", "--conflictos", "saltar", "--si"); Si("todos: la prioridad no decide conflictos", Hay(D("tb", "va.txt"), "otra vez") && Hay(D("tb", "choca.txt"), "de allí!"), x);
             Sale("todos: solo al sincronizar", 5, "solo vale con sincronizar", "llevar", "--todos", "--si"); Sale("todos: sin recuperar", 5, "no valen con --todos", "sincronizar", "--todos", "--recuperar"); Sale("todos: sin borrar", 5, "--borrar no vale", "sincronizar", "--todos", "--borrar"); Sale("todos: conflictos", 5, "solo puede ser saltar", "sincronizar", "--todos", "--conflictos", "destino"); Sale("todos: sin nombre", 5, "no se dice el proyecto", "sincronizar", "ta", "--todos");
             Sale("proyectos dice la reserva", 0, "reservado para PORTATIL", "proyectos"); x = C("buscar", base2); Si("buscar: los añadidos, primero", x.cod == 0 && x.sal.LastIndexOf("Copiado") < x.sal.IndexOf("Sin añadir"), x);
-            Si("manual: automatizar", File.ReadAllText(A("ta", "copia.md")).Contains("#### Automatizar") && Manual.Texto.Contains("Register-ScheduledTask"), x);
+            Si("manual: automatizar", File.ReadAllText(A("ta", "copia.md")).Contains("#### Automatizar") && Manual.Texto.Contains("programar --cada dia"), x);
         }
         Console.WriteLine($"RESULTADO CLI: {bien} bien, {mal} fallos");
         return mal == 0 ? 0 : 1;

@@ -41,5 +41,6 @@ Dale este .zip, no tu carpeta: «datos» contiene tus servidores y rutas.
 
 QUITARLO
 
-Borra la carpeta. Tus proyectos no se tocan, pero se pierden los ajustes y
+Quita antes las copias programadas, si tienes. Después borra la carpeta.
+Tus proyectos no se tocan, pero se pierden los ajustes y
 las versiones guardadas en este equipo.

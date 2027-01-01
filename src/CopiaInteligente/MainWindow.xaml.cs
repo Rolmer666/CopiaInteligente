@@ -45,6 +45,8 @@ public partial class MainWindow : Window
         Closing += (_, e) => { if (!e.Cancel) { comparando?.Cancel(); todos?.Cancel(); } };
         Closing += (_, e) => { if (copia != null) { copia.Cancel(); e.Cancel = true; Decir(Mensajes.Nota("Se está parando la copia", "Cierra la ventana cuando termine el archivo en curso.")); } };
         Closed += (_, _) => InstalarAlSalir();
+        MarcarProgramadas();
+        if (args.Length == 2 && args[1] == App.VerProgramadas) NavProg.IsChecked = true;
         if (!prueba) ContentRendered += async (_, _) => await AlEmpezar();
         if (args.Length == 3 && args[1] == "--bloque") ContentRendered += async (_, _) => await ProbarBloque(args[2]);
         if (args.Length is 3 or 5 && args[1] == "--flujo") ContentRendered += async (_, _) => await ProbarFlujo(args[2], args.Length == 5 ? args[3] : null, args.Length == 5 ? args[4] : null);
@@ -52,6 +54,7 @@ public partial class MainWindow : Window
         if (args.Length == 4 && args[1] == "--buscar") ContentRendered += async (_, _) => await ProbarBusqueda(args[2], args[3]);
         if (args.Length == 3 && args[1] == "--dialogos") ContentRendered += async (_, _) => await ProbarDialogos(args[2]);
         if (args.Length == 3 && args[1] == "--carpetas") ContentRendered += async (_, _) => await ProbarCarpetas(args[2]);
+        if (args.Length == 3 && args[1] == "--programadas") ContentRendered += async (_, _) => await ProbarProgramadas(args[2]);
         if (args.Length == 3 && args[1] == "--medir") ContentRendered += async (_, _) => await Medir(args[2]);
     }
 
@@ -64,6 +67,8 @@ public partial class MainWindow : Window
         if (NavHist.IsChecked == true) { PintarSitios(); _ = CargarHistorial(); }
         if (NavOpc.IsChecked == true) { PintarSitios(); if (!OpcionesSinGuardar) CargarOpciones(); }
         if (NavHilos.IsChecked == true) PintarHilos();
+        if (NavProg.IsChecked == true) PintarProgramadas();
+        VistaProg.Visibility = NavProg.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         VistaComp.Visibility = VistaRest.Visibility = Visibility.Collapsed;
         VistaHist.Visibility = NavHist.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         VistaOpc.Visibility = NavOpc.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;

@@ -89,6 +89,7 @@ public record FinProyecto(int Llevados, int Traidos, List<string> Errores, strin
 public static class Todos
 {
     public const int ALaVez = 2;
+    public const string FaltaClave = "Falta la contraseña o confirmar el servidor", OtraHuella = "La huella del servidor ha cambiado: revísala en los destinos";
 
     public static async Task Comparar(IEnumerable<ProyectoCfg> proyectos, Conexiones conexiones, Action<ProyectoCfg, Mirada> mira, Action<ProyectoCfg, Resumen> listo, CancellationToken parar, bool porContenido = false)
     {
@@ -118,8 +119,8 @@ public static class Todos
                 var s = new Sincronizador(p.Nombre, p.Ruta, a, Ajustes.Carpeta, Exclusiones.Iniciales);
                 return await Task.Run(() => Resumen.De(s.Comparar(parar, m => mira(p, m), porContenido)), parar);
             }
-            catch (Cancelado) { return new(Situacion.SinConexion, Motivo: "Falta la contraseña o confirmar el servidor"); }
-            catch (HuellaNoConfiada) { return new(Situacion.SinConexion, Motivo: "La huella del servidor ha cambiado: revísala en los destinos"); }
+            catch (Cancelado) { return new(Situacion.SinConexion, Motivo: FaltaClave); }
+            catch (HuellaNoConfiada) { return new(Situacion.SinConexion, Motivo: OtraHuella); }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException) { return new(Situacion.SinConexion, Motivo: ex.Message.ReplaceLineEndings(" ")); }
             finally { (a as IDisposable)?.Dispose(); }
         }
@@ -152,8 +153,8 @@ public static class Todos
                     return new FinProyecto(f.Subidos, f.Bajados, f.Errores, null, f.Correcto ? Resumen.Tras(c) : null);
                 }, parar);
             }
-            catch (Cancelado) { return No("Falta la contraseña o confirmar el servidor"); }
-            catch (HuellaNoConfiada) { return No("La huella del servidor ha cambiado: revísala en los destinos"); }
+            catch (Cancelado) { return No(FaltaClave); }
+            catch (HuellaNoConfiada) { return No(OtraHuella); }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException) { return No(ex.Message.ReplaceLineEndings(" ")); }
             finally { (a as IDisposable)?.Dispose(); }
         }

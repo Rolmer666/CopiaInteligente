@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Copia inteligente · prototipo 0.1.11</title>
+<link rel="icon" href="logo/logo.png">
+<style>
+:root{--bg:#202020;--side:#2c2c2c;--card:#2b2b2b;--ctl:#343434;--line:#151515;--tx:#fff;--tx2:#c2c2c2;--ac:#4cc2ff;--onac:#00202e;--sel:#344d5a;
+--azul:#22344a;--azul2:#1f5288;--amb:#40321d;--amb2:#7d5713;--ver:#20382a;--ver2:#22703e;--roj:#452627;--roj2:#8c3135}
+[data-theme=light]{--bg:#f6f6f6;--side:#ececec;--card:#fff;--ctl:#fbfbfb;--line:#c9c9c9;--tx:#1b1b1b;--tx2:#555;--ac:#0067c0;--onac:#fff;--sel:#d3e4f1;
+--azul:#edf4fc;--azul2:#8fb6df;--amb:#fdf6e8;--amb2:#d9ae63;--ver:#eef8f1;--ver2:#8cc7a0;--roj:#fdf0f0;--roj2:#dd9c9e}
+[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.4 "Segoe UI Variable Text","Segoe UI",sans-serif;height:100vh;display:grid;grid-template-columns:250px minmax(0,1fr)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;background:var(--ctl);border:1.5px solid var(--line);border-radius:6px;padding:7px 14px}
+button:hover:not(:disabled){filter:brightness(1.12)}[data-theme=light] button:hover:not(:disabled){filter:brightness(.96)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:2px solid var(--tx);outline-offset:2px}
+input[type=time],input[type=number],select{background:var(--ctl);border:1.5px solid var(--line);border-radius:6px;padding:7px 10px}
+.pri{background:var(--ac);color:var(--onac);border-color:transparent}
+.mut{color:var(--tx2);font-size:12px}.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.sp{flex:1}
+aside{background:var(--side);padding:14px 12px;display:flex;flex-direction:column;overflow:auto}aside .logo{width:36px}
+.act{background:var(--ctl);border-radius:8px;padding:12px 14px;margin:12px 0 14px}
+nav button{display:flex;width:100%;border:0;background:none;padding:10px 12px;margin:1px 0;border-radius:4px;text-align:left}
+nav button[aria-current]{background:var(--sel);font-weight:600}nav .new{margin-left:auto;font-size:11px;font-weight:400;color:var(--tx2)}
+.demo{border-top:1px solid #8884;padding-top:12px;display:grid;gap:6px}.demo button{font-size:12.5px;padding:6px}
+main{overflow:auto;padding:22px 26px 30px}main>.in{max-width:1000px}
+h1{font-size:26px;margin:0 0 2px;font-weight:600}h2{font-size:16px;margin:0;font-weight:600}h3{font-size:14px;margin:22px 0 8px}
+.box{border:1.5px solid var(--line);background:var(--card);border-radius:7px;padding:14px 16px;margin:0 0 12px}
+.ver{background:var(--ver);border-color:var(--ver2)}.amb{background:var(--amb);border-color:var(--amb2)}.roj{background:var(--roj);border-color:var(--roj2)}.azul{background:var(--azul);border-color:var(--azul2)}
+.dat{display:grid;grid-template-columns:1fr 1fr 1.5fr;gap:10px;margin:12px 0}.dat>div{border:1.5px solid var(--line);border-radius:6px;padding:8px 12px;min-width:0}
+.dat .ver{border-color:var(--ver2)}.dat .amb{border-color:var(--amb2)}.dat .roj{border-color:var(--roj2)}.dat b{display:block;font-weight:600}
+.pausa .dat{opacity:.55}
+.inte{display:flex;align-items:center;gap:8px;cursor:pointer}.inte input{width:18px;height:18px;margin:0;accent-color:var(--ac)}
+.reg{padding:0}.reg>div{display:grid;grid-template-columns:110px minmax(0,1fr) minmax(0,1.6fr) auto;gap:14px;align-items:center;padding:9px 16px}.reg>div+div{border-top:1px solid #8884}
+.tag{border:1.5px solid var(--line);border-radius:5px;padding:2px 8px;font-size:12px;white-space:nowrap}.tag.ver{border-color:var(--ver2)}.tag.amb{border-color:var(--amb2)}.tag.roj{border-color:var(--roj2)}
+dialog{background:var(--bg);color:var(--tx);border:1.5px solid var(--line);border-radius:8px;padding:22px;width:620px;max-width:92vw}dialog::backdrop{background:#0009}
+fieldset{border:0;padding:0;margin:16px 0 0;min-width:0}legend{padding:0;font-weight:600;margin-bottom:8px}
+.ops{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.ops.dos{grid-template-columns:1fr 1fr}
+.op{position:relative;border:1.5px solid var(--line);background:var(--ctl);border-radius:6px;padding:10px 12px}
+.op input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}.op b{display:block;font-weight:600}
+.op:has(:checked){background:var(--azul);border-color:var(--ac)}.op:has(:checked) b::before{content:"✓ "}.op:has(:focus-visible){outline:2px solid var(--tx);outline-offset:2px}
+.det{margin-top:10px;min-height:38px}ul{margin:6px 0 0;padding-left:20px}
+pre{font:13px/1.55 Consolas,monospace;margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.toast{position:fixed;right:18px;bottom:18px;width:370px;max-width:92vw;background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:14px 16px;box-shadow:0 8px 28px #0008;z-index:5}
+.toast img{width:18px}.toast .cerrar{border:0;background:none;padding:0 6px}
+@media(max-width:900px){.dat,.ops,.ops.dos{grid-template-columns:1fr}.reg>div{grid-template-columns:90px 1fr}}
+@media(max-width:700px){body{grid-template-columns:1fr;height:auto}}
+</style>
+</head>
+<body>
+<aside>
+  <div class="row" style="flex-wrap:nowrap"><img class="logo" src="logo/logo.png" alt=""><div><b>Copia inteligente</b><div class="mut">prototipo 0.1.11</div></div></div>
+  <div class="act"><span class="mut">Proyecto activo</span><br><b>Proyecto web</b><div class="mut">NAS de casa</div></div>
+  <nav aria-label="Secciones" id="nav"><button disabled>Proyectos y carpetas</button><button data-v="pro" aria-current="page">Copias programadas <span class="new">nuevo</span></button><button disabled>Historial y versiones</button><button data-v="cli">Línea de comandos <span class="new">nuevo</span></button></nav>
+  <div class="sp"></div>
+  <div class="demo"><span class="mut">Solo en el prototipo: ver cómo queda…</span>
+    <button data-e="vacio">Sin nada programado</button><button data-e="bien">Todo bien</button><button data-e="aviso">Algo que revisar</button><button data-e="nowin">Windows no lo permite</button><button id="tema">Claro / oscuro</button></div>
+</aside>
+<main>
+<div class="in" id="pro">
+  <div class="row"><div><h1>Copias programadas</h1><div class="mut">Datos inventados. El prototipo no programa ni copia nada.</div></div><span class="sp"></span><button class="pri" id="nueva">Programar copia…</button></div>
+  <div id="lista" style="margin-top:16px"></div>
+  <div id="registro"></div>
+</div>
+<div class="in" id="cli" hidden><h1>Línea de comandos</h1><p>Lo mismo desde <code>copia.exe</code>, con las mismas tareas de Windows.</p><div class="box"><pre id="ayuda"></pre></div><h3>Lo que responde <code>copia programar</code></h3><div class="box"><pre id="salida"></pre></div></div>
+</main>
+<dialog id="dlg" aria-labelledby="dt"></dialog>
+<div class="toast" id="toast" role="status" hidden></div>
+<script>
+const $=i=>document.getElementById(i);
+const PROY=['Proyecto web','App de pedidos','Fotos y documentos','Notas'];
+const SINCLAVE=['App de pedidos'];            // SFTP sin contraseña guardada
+const AHORA=new Date(2027,0,1,18,10);         // hora fija, para que el prototipo salga siempre igual
+const dos=n=>String(n).padStart(2,'0');
+let P=[],R=[],bloqueado=false,vista='pro',sig=1,reloj;
+const quien=p=>p.que==''?'Todos los proyectos y carpetas':p.que;
+const cuando=p=>p.tipo=='dia'?`Cada día a las ${p.hora}`:p.tipo=='horas'?(p.horas==1?'Cada hora':`Cada ${p.horas} horas`):'Al iniciar sesión en Windows';
+function proxima(p){
+ if(!p.activa)return'En pausa'; if(p.tipo=='sesion')return'Al iniciar sesión';
+ const d=new Date(AHORA);
+ if(p.tipo=='horas'){if(p.desde)d.setHours(...p.desde);do d.setHours(d.getHours()+p.horas);while(d<=AHORA)}
+ else{const[h,m]=p.hora.split(':');d.setHours(+h,+m,0);if(d<=AHORA)d.setDate(d.getDate()+1)}
+ return(d.getDate()==AHORA.getDate()?'Hoy':'Mañana')+` a las ${dos(d.getHours())}:${dos(d.getMinutes())}`;
+}
+const TONO={bien:['ver','Bien'],rev:['amb','Revisar'],mal:['roj','Sin copiar']};
+function escena(e){
+ clearTimeout(reloj);$('toast').hidden=true;bloqueado=e=='nowin';sig=3;
+ P=e=='vacio'||e=='nowin'?[]:[{id:1,que:'',tipo:'dia',hora:'20:00',horas:2,activa:true,res:['bien','Ayer a las 20:00','14 archivos copiados']},{id:2,que:'Proyecto web',tipo:'horas',hora:'20:00',horas:2,desde:[17,30],activa:true,res:['bien','Hoy a las 17:30','Ya estaba al día']}];
+ R=P.length?[['Hoy 17:30','Proyecto web','Ya estaba al día','bien'],['Hoy 15:30','Proyecto web','3 archivos copiados','bien'],['Ayer 20:00','Todos','14 archivos copiados en 2 proyectos','bien']]:[];
+ if(e=='aviso'){P[0].res=['rev','Hoy a las 18:05','2 de 4 proyectos necesitan que los revises'];P[0].falta=[['Proyecto web','2 conflictos: no se ha tocado','Revisar diferencias'],['App de pedidos','falta guardar la contraseña del servidor','Destinos…']];
+  R.unshift(['Hoy 18:05','Todos','5 archivos copiados. 2 proyectos sin copiar','rev']);avisar('2 proyectos sin copiar','Proyecto web tiene 2 conflictos. En App de pedidos falta la contraseña.')}
+ pintar();
+}
+function pintar(){
+ $('nueva').hidden=!P.length;
+ $('lista').innerHTML=P.length?P.map(p=>{const[c]=p.res?TONO[p.res[0]]:[''];return`<section class="box ${p.activa?'':'pausa'}" aria-label="${quien(p)}">
+  <div class="row"><div><h2>${quien(p)}</h2><div>${cuando(p)}</div></div><span class="sp"></span><label class="inte"><input type="checkbox" data-a="activa" data-id="${p.id}" ${p.activa?'checked':''}>Activa</label></div>
+  <div class="dat"><div><span class="mut">Próxima copia</span><b>${proxima(p)}</b></div><div><span class="mut">Última copia</span><b>${p.copiando?'Ahora':p.res?p.res[1]:'Todavía ninguna'}</b></div><div class="${p.copiando?'azul':c}"><span class="mut">Resultado</span><b>${p.copiando?'Copiando…':p.res?p.res[2]:'—'}</b></div></div>
+  ${p.falta?`<div style="margin-bottom:12px">${p.falta.map(f=>`<div class="row" style="padding:4px 0"><span><b>${f[0]}</b>: ${f[1]}</span><span class="sp"></span><button data-a="ir" data-t="${f[2]}">${f[2]}</button></div>`).join('')}</div>`:''}
+  <div class="row"><button data-a="ahora" data-id="${p.id}" ${p.copiando?'disabled':''}>Ejecutar ahora</button><button data-a="editar" data-id="${p.id}">Cambiar…</button><span class="sp"></span><button data-a="quitar" data-id="${p.id}">Quitar</button></div></section>`}).join('')
+ :`<div class="box"><h2>No hay ninguna copia programada</h2><p>Elige cada cuánto copiar y Windows lo hará aunque esta ventana esté cerrada.</p><button class="pri" data-a="nueva">Programar copia…</button></div>`;
+ $('registro').innerHTML=R.length?`<h3>Últimas ejecuciones</h3><div class="box reg">${R.slice(0,6).map(r=>`<div><span>${r[0]}</span><b>${r[1]}</b><span>${r[2]}</span><span class="tag ${TONO[r[3]][0]}">${TONO[r[3]][1]}</span></div>`).join('')}</div>`:'';
+ $('salida').textContent=P.length?P.map(p=>`${quien(p)}\n  ${cuando(p)} · próxima: ${proxima(p).toLowerCase()}\n  ${p.res?`última: ${p.res[1].toLowerCase()} · ${p.res[2].toLowerCase()}`:'todavía no se ha ejecutado'}`).join('\n\n'):'No hay ninguna copia programada.';
+}
+function avisar(t,x){$('toast').innerHTML=`<div class="row"><img src="logo/logo.png" alt=""><span class="mut">Copia inteligente · aviso de Windows</span><span class="sp"></span><button class="cerrar" aria-label="Cerrar aviso">✕</button></div><b style="display:block;margin:8px 0 2px">${t}</b>${x}<div style="margin-top:12px"><button id="abrir" style="width:100%">Revisar</button></div>`;$('toast').hidden=false;
+ $('toast').querySelector('.cerrar').onclick=()=>$('toast').hidden=true;$('abrir').onclick=()=>{$('toast').hidden=true;ver('pro')}}
+function dialogo(t,x,b='Cerrar'){$('dlg').innerHTML=`<h2 id="dt">${t}</h2>${x}<div class="row" style="margin-top:18px"><span class="sp"></span><button class="pri" data-c>${b}</button></div>`;$('dlg').querySelector('[data-c]').onclick=()=>$('dlg').close();if(!$('dlg').open)$('dlg').showModal()}
+function editar(p){
+ const n=p||{que:P.some(x=>!x.que)?PROY.find(x=>!P.some(y=>y.que==x))||PROY[0]:'',tipo:'dia',hora:'20:00',horas:2};
+ const op=(g,v,t,s,c)=>`<label class="op"><input type="radio" name="${g}" value="${v}" ${c?'checked':''}><b>${t}</b><span class="mut">${s}</span></label>`;
+ $('dlg').innerHTML=`<form id="f"><h2 id="dt">${p?'Cambiar la copia programada':'Programar copia'}</h2>
+ <fieldset><legend>Qué copiar</legend><div class="ops dos">${op('q','todos','Todos','También los que añadas después',!n.que)}${op('q','uno','Solo uno','Un proyecto o una carpeta',n.que)}</div>
+ <div class="det" id="cual"><select id="sel" aria-label="Proyecto o carpeta">${PROY.map(x=>`<option ${x==n.que?'selected':''}>${x}</option>`).join('')}</select></div></fieldset>
+ <fieldset><legend>Cuándo</legend><div class="ops">${op('t','dia','Cada día','A una hora fija',n.tipo=='dia')}${op('t','horas','Cada varias horas','Mientras esté encendido',n.tipo=='horas')}${op('t','sesion','Al iniciar sesión','Cuando entras en Windows',n.tipo=='sesion')}</div>
+ <div class="det"><label id="dh">A las <input type="time" id="hora" value="${n.hora}" required></label><label id="dn">Cada <input type="number" id="horas" min="1" max="23" value="${n.horas}" required style="width:80px"> horas</label></div></fieldset>
+ <div id="ya" class="box amb" style="margin:4px 0 10px"></div><div id="clave" class="box amb" style="margin:4px 0 10px"></div>
+ <div class="box" style="margin:4px 0 0"><b>Qué hace cada vez</b><ul><li>Copia lo más reciente en los dos sentidos.</li><li>No borra nada. Un proyecto con conflictos no se toca.</li><li>Solo te avisa si hay algo que revisar.</li><li>Funciona con tu sesión de Windows iniciada, aunque la pantalla esté bloqueada. Si el equipo estaba apagado, copia en cuanto pueda.</li></ul></div>
+ <div class="row" style="margin-top:18px"><span class="sp"></span><button type="button" id="no">Cancelar</button><button class="pri">${p?'Guardar':'Programar'}</button></div></form>`;
+ const f=$('f'),v=k=>f.querySelector(`[name=${k}]:checked`).value;
+ const elegido=()=>v('q')=='todos'?'':$('sel').value,otra=()=>P.find(x=>x.que==elegido()&&x!=p);
+ const mira=()=>{const q=elegido(),t=v('t');$('cual').hidden=!q;$('dh').hidden=t!='dia';$('dn').hidden=t!='horas';$('hora').disabled=t!='dia';$('horas').disabled=t!='horas';
+  const o=otra();$('ya').hidden=!o;if(o)$('ya').textContent=`Ya está programado: ${cuando(o).toLowerCase()}. Al guardar, se sustituye.`;
+  const s=SINCLAVE.filter(x=>!q||x==q);$('clave').hidden=!s.length;$('clave').innerHTML=s.length?`<b>${s.join(', ')}</b>: falta guardar la contraseña del servidor. Hasta que lo hagas en «Destinos…», no se copiará.`:''};
+ f.onchange=mira;mira();$('no').onclick=()=>$('dlg').close();
+ f.onsubmit=e=>{e.preventDefault();
+  if(bloqueado)return dialogo('Windows no permite programar la copia','<p>No se ha creado ninguna tarea. Suele pasar en equipos de empresa, donde lo decide el administrador.</p><p>Puedes seguir copiando a mano con «Sincronizar todos…».</p><p class="mut">Respuesta de Windows: acceso denegado.</p>');
+  const d={que:elegido(),tipo:v('t'),hora:$('hora').value,horas:+$('horas').value},o=otra();if(o)P.splice(P.indexOf(o),1);
+  if(p){if(p.que!=d.que){p.res=null;p.falta=null}Object.assign(p,d,{desde:null})}else P.push({id:sig++,activa:true,...d});$('dlg').close();pintar()};
+ if(!$('dlg').open)$('dlg').showModal();
+}
+document.querySelector('main').onclick=e=>{
+ const b=e.target.closest('[data-a]');if(!b)return;const p=P.find(x=>x.id==b.dataset.id),a=b.dataset.a;
+ if(a=='nueva')editar();if(a=='editar')editar(p);
+ if(a=='activa'){p.activa=b.checked;pintar();document.querySelector(`[data-a=activa][data-id="${p.id}"]`).focus()}
+ if(a=='ir')dialogo(b.dataset.t,'<p>En el programa se abre esa pantalla con el proyecto ya elegido.</p>');
+ if(a=='ahora'){p.copiando=true;pintar();reloj=setTimeout(()=>{p.copiando=false;const mal=p.falta||SINCLAVE.includes(p.que);
+  p.res=mal?['rev','Hoy a las 18:10',p.falta?'Sigue habiendo proyectos que revisar':'Falta la contraseña del servidor']:['bien','Hoy a las 18:10','Ya estaba al día'];R.unshift(['Hoy 18:10',p.que||'Todos',p.res[2],p.res[0]]);pintar();if(mal)avisar('Hay copias sin terminar',p.res[2]+'.')},1500)}
+ if(a=='quitar'){dialogo('¿Quitar esta copia programada?',`<p>${quien(p)}: ${cuando(p).toLowerCase()}.</p><p>No se borra ningún archivo ni ninguna copia ya hecha.</p>`,'Quitar');const c=$('dlg').querySelector('[data-c]'),n=document.createElement('button');n.textContent='Cancelar';n.onclick=()=>$('dlg').close();c.before(n);c.onclick=()=>{P.splice(P.indexOf(p),1);$('dlg').close();pintar()}}
+};
+$('nueva').onclick=()=>editar();
+function ver(v){vista=v;['pro','cli'].forEach(x=>{$(x).hidden=x!=v;const b=document.querySelector(`[data-v=${x}]`);x==v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')})}
+$('nav').onclick=e=>{const b=e.target.closest('[data-v]');if(b)ver(b.dataset.v)};
+document.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{ver('pro');escena(b.dataset.e)});
+$('tema').onclick=()=>{const d=document.documentElement;d.dataset.theme=d.dataset.theme=='dark'?'light':'dark'};
+$('ayuda').textContent=`copia programar [proyecto] [opciones]
+Sin opciones, enseña lo programado. Sin proyecto, vale para todos.
+
+  --cada <dia, sesion o 2h>   cada cuánto se copia
+  --a <20:00>                 la hora, con --cada dia
+  --pausar                    deja de copiar sin perder el horario
+  --reanudar                  vuelve a activarla
+  --ahora                     la ejecuta en este momento
+  --quitar                    la quita. No borra archivos
+
+Ejemplos
+  copia programar --cada dia --a 20:00
+  copia programar "Proyecto web" --cada 2h
+  copia programar "Proyecto web" --pausar`;
+// ?paso=n abre un estado concreto, para las capturas. El 9 prueba el prototipo.
+const paso=+new URLSearchParams(location.search).get('paso'),pul=q=>document.querySelector(q).click();
+escena(paso==1||paso==5?'vacio':paso==3?'aviso':paso==6?'nowin':'bien');
+if(paso==3)$('tema').click();
+if(paso==4)pul('#nueva');
+if(paso==6){pul('[data-a=nueva]');$('f').requestSubmit()}
+if(paso==7)ver('cli');
+if(paso==9){const r=[],ok=(n,c)=>r.push((c?'BIEN ':'MAL ')+n);
+ ok('proxima hoy',proxima(P[0])=='Hoy a las 20:00');ok('proxima en 2 h',proxima(P[1])=='Hoy a las 19:30');ok('hora pasada, mañana',proxima({activa:true,tipo:'dia',hora:'08:00'})=='Mañana a las 08:00');
+ pul('#nueva');ok('propone uno sin programar',$('sel').value=='App de pedidos'&&$('ya').hidden);pul('[value=todos]');ok('avisa de que ya existe',!$('ya').hidden);$('hora').value='21:30';$('f').requestSubmit();ok('sustituye, no duplica',P.length==2&&P.some(p=>p.que==''&&p.hora=='21:30'));
+ pul('#nueva');pul('[value=uno]');$('sel').value='App de pedidos';pul('[value=sesion]');ok('avisa de la contraseña',!$('clave').hidden);$('f').requestSubmit();ok('añade al iniciar sesion',P.length==3&&P[2].tipo=='sesion');
+ pul('[data-a=activa]');ok('pausa',!P[0].activa&&proxima(P[0])=='En pausa');
+ pul('[data-a=quitar]');pul('#dlg [data-c]');ok('quita',P.length==2);
+ escena('nowin');pul('[data-a=nueva]');$('f').requestSubmit();ok('bloqueado no crea nada',P.length==0&&$('dlg').open);$('dlg').close();
+ document.body.innerHTML='<pre id="pr">'+r.join('\n')+'</pre>'}
+</script>
+</body>
+</html>
