@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Copia inteligente · prototipo 0.1.5</title>
+<link rel="icon" href="logo/logo.png">
+<style>
+:root{--bg:#202020;--side:#2c2c2c;--card:#2b2b2b;--ctl:#343434;--line:#151515;--tx:#fff;--tx2:#c2c2c2;--ac:#4cc2ff;--onac:#00202e;--sel:#344d5a;
+--azul:#22344a;--azul2:#1f5288;--mor:#372a45;--mor2:#68418c;--amb:#40321d;--amb2:#7d5713;--ver:#20382a;--ver2:#22703e;--roj:#452627;--roj2:#8c3135}
+[data-theme=light]{--bg:#f6f6f6;--side:#ececec;--card:#fff;--ctl:#fbfbfb;--line:#c9c9c9;--tx:#1b1b1b;--tx2:#555;--ac:#0067c0;--onac:#fff;--sel:#d3e4f1;
+--azul:#edf4fc;--azul2:#8fb6df;--mor:#f6f0fb;--mor2:#bd9cda;--amb:#fdf6e8;--amb2:#d9ae63;--ver:#eef8f1;--ver2:#8cc7a0;--roj:#fdf0f0;--roj2:#dd9c9e}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.4 "Segoe UI Variable Text","Segoe UI",sans-serif;height:100vh;display:grid;grid-template-columns:250px minmax(0,1fr)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:var(--ctl);border:1.5px solid var(--line);border-radius:6px;padding:7px 14px}
+button:hover:not(:disabled){filter:brightness(1.12)}[data-theme=light] button:hover:not(:disabled){filter:brightness(.96)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:2px solid var(--tx);outline-offset:2px}
+input[type=text],input[type=datetime-local],select,textarea{background:var(--ctl);border:1.5px solid var(--line);border-radius:6px;padding:7px 10px}
+[data-theme=dark] input{color-scheme:dark}
+.pri{background:var(--ac);color:var(--onac);border-color:transparent}
+.mut{color:var(--tx2);font-size:12px}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.sp{flex:1}
+aside{background:var(--side);padding:14px 12px;display:flex;flex-direction:column;overflow:auto}
+aside .logo{width:36px}
+aside .act{background:var(--ctl);border-radius:8px;padding:12px 14px;margin:12px 0 14px}
+nav button{display:flex;width:100%;border:0;background:none;padding:10px 12px;margin:1px 0;border-radius:4px;text-align:left}
+nav button[aria-current]{background:var(--sel);font-weight:600}
+nav .new{margin-left:auto;font-size:11px;font-weight:400;color:var(--tx2)}
+main{overflow:auto;padding:22px 30px 0 26px;display:flex;flex-direction:column}
+main>.in{max-width:1000px;width:100%;flex:1}
+h1{font-size:26px;margin:0 0 2px;font-weight:600}h2{font-size:16px;margin:0 0 2px;font-weight:600}
+.demo{font-size:12px;color:var(--tx2);margin-bottom:12px}.demo button{font-size:12px;padding:2px 8px}
+.box{border:1.5px solid var(--line);background:var(--card);border-radius:7px;padding:14px 16px;margin:0 0 12px}
+.azul{background:var(--azul);border-color:var(--azul2)}.mor{background:var(--mor);border-color:var(--mor2)}.amb{background:var(--amb);border-color:var(--amb2)}.ver{background:var(--ver);border-color:var(--ver2)}.roj{background:var(--roj);border-color:var(--roj2)}
+fieldset{border:1.5px solid var(--line);background:var(--card);border-radius:7px;padding:14px 16px;margin:0 0 12px;min-width:0}
+legend{float:left;width:100%;padding:0;font-size:16px;font-weight:600}legend+*{clear:both}
+.ops{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:10px}
+.op{position:relative;display:block;border:1.5px solid var(--line);background:var(--ctl);border-radius:6px;padding:10px 12px;cursor:pointer}
+.op input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.op b{display:block;font-weight:600}.op .mut{display:block}
+.op:has(:checked){background:var(--azul);border-color:var(--ac)}.op:has(:checked) b::before{content:"✓ "}
+.op:has(:focus-visible){outline:2px solid var(--tx);outline-offset:2px}
+.op:has(:disabled){opacity:.5}
+.sub{margin-top:12px;padding-top:12px;border-top:1px solid #8884}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--azul2);background:var(--azul);border-radius:6px;padding:4px 6px 4px 10px}
+.chip button{border:0;background:none;padding:1px 7px}
+ol{list-style:none;margin:8px 0 0;padding:0}ol li{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);background:var(--ctl);border-radius:6px;padding:5px 6px 5px 12px;margin-bottom:5px;max-width:460px}
+pre{font:12px/1.6 Consolas,monospace;margin:10px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}pre mark{background:var(--ver);color:inherit;outline:1px solid var(--ver2)}
+summary{cursor:pointer}
+.pie{position:sticky;bottom:0;background:var(--bg);padding:12px 0 16px;border-top:1px solid #8884;margin-top:4px}
+.num{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}.num .op{min-width:58px;text-align:center;padding:8px 12px}.num .op.auto{text-align:left;min-width:210px}
+.tag{display:inline-block;border:1.5px solid var(--line);border-radius:5px;padding:2px 8px;font-size:12px;white-space:nowrap}
+.fil{display:flex;gap:6px;margin:0 0 10px;flex-wrap:wrap}.fil button[aria-pressed=true]{border-color:var(--tx)}
+.dia{margin:14px 0 6px;font-weight:600}
+.cop{padding:0;overflow:hidden}.cop>button{display:grid;grid-template-columns:54px minmax(0,1fr) auto 16px;gap:12px;align-items:center;width:100%;background:none;border:0;border-radius:0;text-align:left;padding:11px 16px}
+.cop>button:focus-visible{outline-offset:-3px}
+.det{padding:2px 16px 14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px}.det .box{margin:0;display:flex;flex-direction:column}
+.det ul{margin:8px 0;padding-left:18px;font-size:12px;flex:1}
+.tot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 18px;margin-top:12px}.tot b{display:block;overflow-wrap:anywhere;font-weight:600}
+dialog{background:var(--bg);color:var(--tx);border:1.5px solid var(--line);border-radius:8px;padding:22px;width:480px;max-width:92vw}dialog::backdrop{background:#0009}
+@media(max-width:760px){body{grid-template-columns:1fr;height:auto}.tot{grid-template-columns:1fr}}
+.ic{width:44px;height:44px;border-radius:8px;display:grid;place-items:center;font-weight:700;color:#fff;flex:none}
+.pro{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 14px;margin-bottom:8px}
+.pro .mut{overflow-wrap:anywhere}.bar{height:5px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:7px;max-width:420px}.bar i{display:block;height:100%;background:var(--ac);transition:width .15s}
+.aviso{display:inline-block;border:1.5px solid var(--line);border-radius:5px;padding:2px 8px;margin-top:5px;font-size:13px}
+.dos{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:14px}.dos .box{margin:0}
+.dos select,.dos input{width:100%;margin-top:4px}.dos label{display:block;margin-top:10px;font-size:12px;color:var(--tx2)}
+.term{background:#101010;color:#e6e6e6;border:1.5px solid #000;border-radius:7px;font:13px/1.5 Consolas,monospace;padding:12px 14px}
+.term #sal{height:330px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}.term .p{color:#7cc7ff}.term .v{color:#7ddc9a}.term .a{color:#ffc46b}.term .r{color:#ff9a90}.term .g{color:#9a9a9a}
+.term form{display:flex;gap:8px;margin-top:8px}.term input{flex:1;background:none;border:0;color:inherit;font:inherit;padding:2px;outline:none;border-bottom:1px solid #555}.term input:focus{border-color:#7cc7ff}
+.man{max-height:460px;overflow:auto;margin:0}
+.ej button{font:12px Consolas,monospace;padding:5px 9px}
+</style>
+</head>
+<body>
+<aside>
+  <div class="row" style="flex-wrap:nowrap"><img class="logo" src="logo/logo.png" alt=""><div><b>Copia inteligente</b><div class="mut">prototipo 0.1.5</div></div></div>
+  <div class="act"><div class="mut">Proyecto activo</div><b>Ninguno</b><div class="mut">Elige un proyecto y compara</div></div>
+  <nav id="nav" aria-label="Secciones"></nav><div class="sp"></div>
+  <button id="tema">Tema claro / oscuro</button>
+</aside>
+<main id="main"></main>
+<dialog id="dlg" aria-labelledby="dt"><h2 id="dt"></h2><p id="dx" style="white-space:pre-line"></p><div class="row" style="justify-content:flex-end"><button id="dn">Cancelar</button><button id="dm" hidden></button><button class="pri" id="ds"></button></div></dialog>
+<script>
+const $=q=>document.querySelector(q);
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const n=(k,u,v)=>`${k} ${k===1?u:v}`;
+let vista='proyectos';
+
+/* ---------- Conexiones y proyectos ---------- */
+let CON=[{id:'nas',tipo:'carpeta',ruta:'\\\\servidor\\proyectos'},{id:'usb',tipo:'carpeta',ruta:'E:\\Copias'},{id:'web',tipo:'sftp',servidor:'sftp.ejemplo.com',puerto:'22',usuario:'usuario',ruta:'/proyectos',clave:true}];
+const con=id=>CON.find(c=>c.id===id);
+const donde=c=>c.tipo==='sftp'?`${c.usuario}@${c.servidor}:${c.ruta}`:c.ruta;
+const clase=c=>c.tipo==='sftp'?'SFTP':c.ruta.startsWith('\\\\')?'Carpeta compartida':'Carpeta local o USB';
+let P=[
+ {id:'web',nombre:'Proyecto web',ruta:'C:\\Proyectos\\web',color:'#5b6785',d:['nas','web'],res:{t:'con',a:6,b:3,c:2}},
+ {id:'her',nombre:'Herramienta',ruta:'C:\\Proyectos\\herramienta',color:'#a8451a',d:['nas',''],res:{t:'cam',a:0,b:4,c:0}},
+ {id:'doc',nombre:'Documentación',ruta:'C:\\Proyectos\\documentacion',color:'#2e7d5b',d:['nas','web'],res:{t:'ok'}},
+ {id:'inf',nombre:'Informes',ruta:'C:\\Proyectos\\informes',color:'#7b3fb3',d:['usb',''],res:{t:'sin'}},
+ {id:'app',nombre:'Aplicación móvil',ruta:'C:\\Proyectos\\app',color:'#0067c0',d:['web',''],res:{t:'cam',a:12,b:0,c:0,por:'PORTATIL'}},
+ {id:'nue',nombre:'Pruebas',ruta:'C:\\Proyectos\\pruebas',color:'#5b6785',d:['',''],res:null}];
+const usos=id=>P.filter(p=>p.d.includes(id));
+const TIPO={con:['roj','Con conflictos'],cam:['azul','Con cambios'],sin:['amb','Sin conexión'],ok:['ver','Al día']};
+function resumen(p){const r=p.res;
+ if(r.t==='ok')return 'Al día: los dos lados son iguales';
+ if(r.t==='sin')return `No responde ${donde(con(p.d[0]||p.d[1]))}`;
+ return [r.a&&n(r.a,'archivo más reciente aquí','archivos más recientes aquí'),r.b&&n(r.b,'más reciente en el destino','más recientes en el destino'),r.c&&n(r.c,'conflicto','conflictos'),r.por&&`reservado para ${r.por}`].filter(Boolean).join(' · ')}
+
+/* ---------- 1. Comparar todos ---------- */
+let prog={},hechos={},marcha=null,filtro='todo',acabado=false;
+const conDestino=()=>P.filter(p=>p.d.some(Boolean));
+function parar(){clearInterval(marcha);marcha=null}
+function compararTodos(ids){
+ parar();const cola=(ids||conDestino().map(p=>p.id));if(!ids){hechos={};acabado=false;filtro='todo'}prog={};cola.forEach(i=>{prog[i]=0;delete hechos[i]});
+ marcha=setInterval(()=>{const act=cola.filter(i=>!(i in hechos)).slice(0,2); // dos a la vez
+  act.forEach(i=>{prog[i]+=(P.find(p=>p.id===i).res?.t==='sin'?7:9+Math.random()*12);if(prog[i]>=100){hechos[i]=1;delete prog[i]}});
+  if(cola.every(i=>i in hechos)){parar();acabado=true}
+  if(vista==='proyectos')pinta()},rapido?1:140);pinta()}
+let rapido=false;
+const ORD={con:0,cam:1,sin:2,ok:3};
+function proyectos(){
+ const cd=conDestino(),hay=Object.keys(hechos).length,cuenta=t=>cd.filter(p=>hechos[p.id]&&p.res.t===t).length;
+ let lista=[...P];if(!marcha&&acabado)lista.sort((x,y)=>(hechos[x.id]?ORD[x.res.t]:9)-(hechos[y.id]?ORD[y.res.t]:9));
+ if(filtro!=='todo')lista=lista.filter(p=>hechos[p.id]&&p.res.t===filtro);
+ const estado=marcha?`Comparando ${cd.length} proyectos: ${hay} de ${cd.length}. No se copia nada.`:acabado?`${n(cd.length,'proyecto comparado','proyectos comparados')}. No se ha copiado nada: entra en cada uno para revisar y decidir.`:'Cada proyecto tiene sus propios destinos y su prioridad. Nada cambia hasta que lo confirmas al sincronizar.';
+ return `<h1>Elegir proyectos</h1><p class="mut" role="status" style="margin:0 0 14px">${estado}</p>
+ <div class="row" style="margin-bottom:12px">${marcha?'<button id="cancelar">Cancelar</button>':'<button class="pri" id="todos">Comparar todos</button>'}<button ${marcha?'disabled':''}>Añadir carpeta…</button><button ${marcha?'disabled':''}>Buscar proyectos…</button></div>
+ ${hay?`<div class="fil"><button id="f0" data-fil="todo" aria-pressed="${filtro==='todo'}">Todos ${P.length}</button>${Object.entries(TIPO).filter(([t])=>cuenta(t)).map(([t,[tono,x]])=>`<button id="f${t}" class="${tono}" data-fil="${t}" aria-pressed="${filtro===t}">${x} ${cuenta(t)}</button>`).join('')}</div>`:''}
+ ${lista.map(p=>{const h=hechos[p.id],pr=prog[p.id],listo=p.d.some(Boolean);return `<div class="box pro"><div class="ic" style="background:${p.color}">${p.nombre.slice(0,2).toUpperCase()}</div>
+ <div><b style="font-size:16px">${esc(p.nombre)}</b><div class="mut">${p.d.map((d,i)=>d?`${i+1} · ${esc(donde(con(d)))}`:'').filter(Boolean).join(' &nbsp; ')||'Destinos sin definir'}</div>
+ ${pr!==undefined?(pr>0?`<div class="bar"><i style="width:${Math.min(pr,100)}%"></i></div>`:'<div class="mut" style="margin-top:4px">En espera</div>'):h?`<span class="aviso ${TIPO[p.res.t][0]}">${esc(resumen(p))}</span>`:!listo&&(hay||marcha)?'<div class="mut" style="margin-top:4px">No se compara: le faltan los destinos</div>':''}</div>
+ <div class="row"><button data-dest="${p.id}" ${marcha?'disabled':''}>Destinos…</button>${h&&p.res.t==='sin'?`<button class="pri" data-otra="${p.id}" ${marcha?'disabled':''}>Reintentar</button>`:h&&p.res.t==='ok'?'<button disabled>Al día</button>':`<button class="pri" data-rev="${p.id}" ${marcha&&!h?'disabled':''}>${h?'Revisar':'Comparar'}</button>`}</div></div>`}).join('')}`;
+}
+
+/* ---------- 2. Destinos ---------- */
+let ed=null; // {p, s:[{sel,nuevo}]}
+const vacio=t=>t==='sftp'?{tipo:'sftp',servidor:'',puerto:'22',usuario:'',ruta:''}:{tipo:'carpeta',ruta:''};
+function abrir(id){const p=P.find(x=>x.id===id);ed={p:id,s:p.d.map(d=>({sel:d,nuevo:null,cambia:false,txt:''}))};vista='destinos';pinta()}
+const abierto=s=>s.nuevo&&(s.sel.startsWith('+')||s.cambia);
+function lado(i){const s=ed.s[i],c=s.sel&&!s.sel.startsWith('+')?con(s.sel):null,otros=c?usos(c.id).filter(p=>p.id!==ed.p):[];
+ const campos=x=>x.tipo==='sftp'?`<label>Servidor<input type="text" data-campo="${i},servidor" id="c${i}s" value="${esc(x.servidor)}" placeholder="sftp.ejemplo.com"></label><div class="row" style="flex-wrap:nowrap"><label style="flex:1">Usuario<input type="text" data-campo="${i},usuario" id="c${i}u" value="${esc(x.usuario)}"></label><label style="width:90px">Puerto<input type="text" data-campo="${i},puerto" id="c${i}p" value="${esc(x.puerto)}"></label></div><label>Carpeta en el servidor<input type="text" data-campo="${i},ruta" id="c${i}r" value="${esc(x.ruta)}" placeholder="/proyectos"></label><p class="mut">La contraseña se pide al conectar. Ahí eliges si guardarla cifrada.</p>`
+  :`<label>Carpeta<input type="text" data-campo="${i},ruta" id="c${i}r" value="${esc(x.ruta)}" placeholder="\\\\servidor\\proyectos o D:\\Copias"></label><p class="mut">Se entra con tu sesión de Windows.</p>`;
+ return `<div class="box"><h2>Prioridad ${i+1}</h2><select id="sel${i}" data-sel="${i}" aria-label="Destino de prioridad ${i+1}"><option value="" ${s.sel===''?'selected':''}>Sin definir</option>
+ <optgroup label="Ya configuradas">${CON.map(x=>`<option value="${x.id}" ${s.sel===x.id?'selected':''} ${ed.s[1-i].sel===x.id?'disabled':''}>${esc(donde(x))}</option>`).join('')}</optgroup>
+ <optgroup label="Nueva"><option value="+carpeta" ${s.sel==='+carpeta'?'selected':''}>Carpeta local o compartida (SMB)…</option><option value="+sftp" ${s.sel==='+sftp'?'selected':''}>Servidor SFTP…</option></optgroup></select>
+ ${abierto(s)?campos(s.nuevo):c?`<div class="box azul" style="margin:12px 0 0"><b>${clase(c)}</b><div style="overflow-wrap:anywhere">${esc(donde(c))}\\</div><div class="mut">${c.clave?'Contraseña guardada y cifrada: no hay que volver a escribirla. ':''}${otros.length?`También ${otros.length===1?'la usa':'la usan'} ${otros.map(p=>esc(p.nombre)).join(', ')}.`:'Solo la usa este proyecto.'}</div><div style="margin-top:8px"><button data-cambiar="${i}" id="cam${i}">Cambiar datos…</button></div></div>`.replace('\\</div>','</div>'):'<p class="mut">Sin este destino, el proyecto solo usa el otro.</p>'}
+ ${s.sel?`<div class="row" style="margin-top:12px"><button data-probar="${i}" id="pr${i}">Probar conexión</button><span role="status">${s.txt}</span></div>`:''}</div>`}
+function destinos(){const p=P.find(x=>x.id===ed.p);return `<h1>Destinos de ${esc(p.nombre)}</h1><p class="mut" style="margin:0 0 14px">Elige una conexión que ya tengas o crea una nueva. Se usa la primera que responda.</p>
+ <div class="box"><span class="mut">Carpeta del proyecto en el destino</span><div><b>${esc(p.nombre)}</b></div><div class="mut">Cada proyecto va en su propia carpeta, aunque compartan conexión.</div></div>
+ <div class="dos">${lado(0)}${lado(1)}</div>`}
+const completo=x=>x.tipo==='sftp'?x.servidor.trim()&&x.usuario.trim()&&x.ruta.trim():/^([a-z]:\\|\\\\[^\\]+\\.+)/i.test(x.ruta.trim());
+const pieDest=()=>`<div class="pie row"><button id="inter">Intercambiar prioridad</button><span id="falta" class="mut" role="status"></span><span class="sp"></span><button id="volver">Cancelar</button><button class="pri" id="guardar">Guardar</button></div>`;
+function guardar(){
+ for(const s of ed.s)if(abierto(s)&&!completo(s.nuevo)){$('#falta').textContent='Faltan datos de la conexión nueva, o la ruta no está completa.';return}
+ const c=ed.s.find(s=>s.cambia&&usos(s.sel).some(p=>p.id!==ed.p));
+ const fin=todos=>{const p=P.find(x=>x.id===ed.p);p.d=ed.s.map(s=>{if(!abierto(s))return s.sel;
+   const igual=CON.find(x=>donde(x).toLowerCase()===donde(s.nuevo).toLowerCase()&&(x.puerto||'')===(s.nuevo.puerto||''));if(igual)return igual.id;
+   if(s.cambia&&(todos||!usos(s.sel).some(q=>q.id!==ed.p))){Object.assign(con(s.sel),s.nuevo,{clave:false});return s.sel}
+   const id='c'+(CON.length+1)+Date.now();CON.push({id,...s.nuevo});return id});
+  delete hechos[p.id];p.res??={t:'cam',a:31,b:0,c:0};ed=null;vista='proyectos';pinta()};
+ if(!c)return fin(false);
+ const q=usos(c.sel).filter(p=>p.id!==ed.p).map(p=>p.nombre).join(', ');
+ pregunta('¿Cambiarla también en los demás?',`Esta conexión también la usa: ${q}.`,'Solo en este proyecto',()=>fin(false),['En todos',()=>fin(true)])}
+
+/* ---------- 3. Línea de comandos ---------- */
+const MANUAL=`## Línea de comandos
+
+\`copia.exe\` hace lo mismo que la ventana, desde una terminal o desde una IA. Está junto al programa.
+Uso: copia <orden> [proyecto] [opciones]. Sin proyecto, usa el de la carpeta en la que estás.
+
+| Orden | Qué hace | Cambia algo |
+|---|---|---|
+| estado [--todos] | Compara y resume las diferencias | No |
+| diferencias | Lista los archivos distintos y lo que se propone | No |
+| traer | Trae al equipo lo más reciente del destino | Este equipo |
+| llevar | Lleva al destino lo más reciente de este equipo | El destino |
+| sincronizar | Las dos cosas; en un conflicto guarda los dos | Los dos |
+| opciones | Enseña o cambia las opciones de este copia.md | copia.md |
+| historial | Copias hechas y qué se puede recuperar | No |
+| restaurar <copia> [archivos] | Recupera archivos de una copia anterior | Este equipo |
+| proyectos | Lista los proyectos | No |
+| conexiones | Lista las conexiones ya configuradas | No |
+| anadir <carpeta> --destino <conexión> | Añade un proyecto | Ajustes |
+| hilos [local|smb|sftp] [número|recomendado] | Enseña o cambia los archivos a la vez | Ajustes |
+| ayuda [orden] | Este manual | No |
+
+### Opciones al copiar (traer, llevar, sincronizar)
+
+| Opción | Qué hace |
+|---|---|
+| --simular | Enseña lo que haría, sin tocar nada |
+| --conflictos saltar|ambos|destino|equipo | Qué hacer si un archivo cambió en los dos lados. De serie: al traer o llevar, saltar; al sincronizar, lo que diga «En conflicto» |
+| --borrar | Propaga los borrados. De serie no se borra nada |
+| --si | No pide confirmación. Hace falta si no hay nadie delante de la terminal |
+| --hilos <número> | Archivos a la vez, solo en esta copia |
+
+### Opciones del proyecto (opciones)
+
+| Opción | Clave de «Configuración» |
+|---|---|
+| --tipo trabajo|personal|sin-definir | Tipo |
+| --reservar [2h | "2027-01-31 21:00"] | Reservado para este equipo |
+| --liberar | Quita la reserva de este equipo |
+| --sentido cualquiera|traer|llevar | Sentido permitido |
+| --prioridad EQUIPO1,EQUIPO2 | Equipos por prioridad |
+| --en-conflicto ambos|prioridad | En conflicto |
+| --excluir <patrón> / --incluir <patrón> | Excluir también |
+| --nota "texto" | Añade una línea a «Notas» |
+
+### Para todas
+
+--json devuelve datos para programas. --ayuda explica la orden.
+
+Código de salida: 0 bien · 1 hay diferencias (estado) · 2 quedan conflictos o archivos sin copiar · 3 el destino no responde · 4 lo impide copia.md · 5 orden mal escrita.
+
+### Reglas para una IA
+
+1. Empieza por \`copia estado\`. Antes de copiar usa --simular y enseña el resultado al desarrollador.
+2. No uses --borrar, --conflictos destino, --conflictos equipo ni --si sin que te lo pida.
+3. Si sale el código 4, no intentes saltártelo: explica la reserva o el límite.
+4. Las contraseñas no se escriben en los comandos. Si falta una, el desarrollador la guarda en la ventana.`;
+const AY={estado:'copia estado [proyecto] [--todos] [--json]\nCompara sin cambiar nada. Sale con 0 si está al día y con 1 si hay diferencias.',traer:'copia traer [proyecto] [--simular] [--conflictos …] [--borrar] [--si] [--hilos n]\nSolo cambia este equipo. Lo que sustituye se guarda 7 días.'};
+const buscar=t=>P.find(p=>p.nombre.toLowerCase()===t.toLowerCase()||p.id===t.toLowerCase());
+let opc={tipo:'sin definir',reservado:'ninguno',sentido:'cualquiera','en conflicto':'conservar ambos','excluir también':'nada'};
+function trozos(t){return [...t.matchAll(/"([^"]*)"|(\S+)/g)].map(m=>m[1]??m[2])}
+function ejecutar(linea){
+ let a=trozos(linea);if(a[0]==='copia'||a[0]==='copia.exe')a=a.slice(1);const o=a.shift()||'ayuda';
+ const op={},suelto=[];for(let i=0;i<a.length;i++)if(a[i].startsWith('--')){const k=a[i].slice(2);const pide=['conflictos','hilos','tipo','sentido','prioridad','en-conflicto','excluir','incluir','nota','destino'].includes(k)||(k==='reservar'&&a[i+1]&&!a[i+1].startsWith('--'));op[k]=pide?a[++i]??'':true}else suelto.push(a[i]);
+ const con2=(s,c)=>[s,c];
+ const VAL={estado:['todos'],diferencias:[],traer:0,llevar:0,sincronizar:0,opciones:['tipo','reservar','liberar','sentido','prioridad','en-conflicto','excluir','incluir','nota'],historial:[],restaurar:['si'],proyectos:[],conexiones:[],anadir:['destino'],hilos:[],ayuda:[]};
+ if(!(o in VAL))return con2(`<span class="r">No existe la orden «${esc(o)}».</span> Escribe copia ayuda.`,5);
+ const vale=[...(VAL[o]||['simular','conflictos','borrar','si','hilos']),'json','ayuda'],mala=Object.keys(op).find(k=>!vale.includes(k));
+ if(mala)return con2(/clave|contra|pass/i.test(mala)?'<span class="r">Las contraseñas no se escriben en los comandos.</span> Guárdala en la ventana: Destinos… > Probar conexión.':`<span class="r">«--${esc(mala)}» no vale para ${o}.</span> Mira copia ayuda ${o}.`,5);
+ if(o==='ayuda'||op.ayuda){const k=o==='ayuda'?suelto[0]:o;return con2(AY[k]?esc(AY[k]):esc(MANUAL),0)}
+ if(o==='proyectos')return con2(P.map(p=>`${p.nombre.padEnd(18)} ${p.ruta.padEnd(30)} ${esc(p.d.filter(Boolean).map(d=>donde(con(d))).join(', ')||'sin destinos')}`).join('\n'),0);
+ if(o==='conexiones')return con2(CON.map(c=>`${clase(c).padEnd(20)} ${esc(donde(c)).padEnd(40)} ${n(usos(c.id).length,'proyecto','proyectos')}${c.clave?' · contraseña guardada':''}`).join('\n'),0);
+ if(o==='hilos')return con2(suelto.length>1?`${esc(suelto[0])}: ${esc(suelto[1])}. Vale desde la próxima copia.`:'local  recomendado (8)\nsmb    recomendado (6)\nsftp   recomendado (6)',0);
+ if(o==='estado'&&op.todos){const l=conDestino();if(op.json)return con2(esc(JSON.stringify(l.map(p=>({proyecto:p.nombre,estado:{ok:'al día',cam:'cambios',con:'conflictos',sin:'sin conexión'}[p.res.t],aqui:p.res.a||0,destino:p.res.b||0,conflictos:p.res.c||0})),null,1)),1);
+  return con2(l.map(p=>`<span class="${{ok:'v',cam:'p',con:'r',sin:'a'}[p.res.t]}">${TIPO[p.res.t][1].padEnd(15)}</span>${p.nombre.padEnd(18)} ${esc(resumen(p))}`).join('\n'),1)}
+ if(o==='anadir')return !suelto[0]||!op.destino?con2('<span class="r">Faltan la carpeta o --destino.</span> Las conexiones se ven con copia conexiones.',5):con2(`Añadido «${esc(suelto[0].split(/[\\/]/).filter(Boolean).pop())}» con el destino ${esc(op.destino)}.`,0);
+ const restP=o==='restaurar'&&!buscar(suelto[0]||'')?null:suelto[0],p=restP?buscar(restP):P[0];
+ if(!p)return con2(`<span class="r">No hay ningún proyecto que se llame «${esc(restP)}».</span> Míralos con copia proyectos.`,5);
+ const cab=`<span class="g">${p.nombre} · ${esc(donde(con(p.d[0])||{ruta:'sin destinos'}))}</span>\n`;
+ if(o==='historial')return con2(cab+'2027-01-01_1752  sincronizar  SOBREMESA  6 llevados, 2 traídos   se pueden recuperar 6 archivos, hasta el 08/01\n2026-12-31_2005  traer        SOBREMESA  9 traídos               se pueden recuperar 7 archivos, hasta el 07/01\n2026-12-22_1800  llevar       SOBREMESA  12 llevados             solo registro',0);
+ if(o==='restaurar')return con2(cab+(op.si?'<span class="v">2 archivos recuperados en este equipo.</span> Lo que había se guarda 7 días. El destino no ha cambiado.':'Se recuperarían src/Cliente.php y PROGRESS.md en este equipo.\n<span class="a">Falta la confirmación: repite con --si.</span>'),op.si?0:2);
+ if(o==='opciones'){const m={tipo:'tipo',sentido:'sentido',excluir:'excluir también'};let c=0;for(const k in m)if(op[k]){opc[m[k]]=String(op[k]);c++}if(op.reservar){opc.reservado='SOBREMESA'+(op.reservar===true?'':op.reservar==='2h'?' hasta 2027-01-01 20:40':' hasta '+op.reservar);c++}if(op.liberar){opc.reservado='ninguno';c++}if(op['en-conflicto']){opc['en conflicto']=op['en-conflicto']==='prioridad'?'gana la prioridad':'conservar ambos';c++}if(op.incluir){opc['excluir también']='nada';c++}if(op.nota||op.prioridad)c++;
+  return con2(cab+Object.entries(opc).map(([k,v])=>`${k.padEnd(17)}${esc(v)}`).join('\n')+(c?'\n<span class="v">Guardado en copia.md de este equipo.</span> Sincroniza para que llegue a los demás.':''),0)}
+ if(!p.d.some(Boolean))return con2(cab+'<span class="r">No tiene destinos.</span> Defínelos en la ventana.',5);
+ const r=p.res;if(r.t==='sin')return con2(cab+`<span class="a">${esc(resumen(p))}.</span> No se ha tocado nada.`,3);
+ if(o==='estado')return con2(op.json?esc(JSON.stringify({proyecto:p.nombre,aqui:r.a||0,destino:r.b||0,conflictos:r.c||0,reservado:r.por||null})):cab+esc(resumen(p))+(r.t==='ok'?'':'\nNo se ha cambiado nada. Para ver los archivos: copia diferencias'),r.t==='ok'?0:1);
+ if(o==='diferencias')return con2(cab+(r.t==='ok'?'Ninguna.':'más reciente aquí     src/Factura.php        llevar\nmás reciente aquí     src/Rutas.php          llevar\nmás reciente destino  docs/guia.md           traer\n<span class="r">conflicto</span>             src/Cliente.php        guardar los dos\n<span class="r">conflicto</span>             PROGRESS.md            guardar los dos\n<span class="g">…</span>'),r.t==='ok'?0:1);
+ if(r.por&&o!=='traer')return con2(cab+`<span class="r">No se puede ${o}: reservado para ${r.por}.</span> Desde este equipo solo se puede traer.`,4);
+ const cf=op.conflictos||(o==='sincronizar'?'ambos':'saltar');if(!['saltar','ambos','destino','equipo'].includes(cf)||(o!=='sincronizar'&&cf==='ambos'))return con2(`<span class="r">«--conflictos ${esc(cf)}» no vale para ${o}.</span>`,5);
+ const lleva=o==='traer'?0:r.a||0,trae=o==='llevar'?0:r.b||0,c=r.c||0,quedan=cf==='saltar'?c:0;
+ const txt=[lleva&&`${lleva} ${op.simular||!op.si?'por llevar':'llevados'}`,trae&&`${trae} ${op.simular||!op.si?'por traer':'traídos'}`,c&&(cf==='saltar'?n(c,'conflicto sin tocar','conflictos sin tocar'):cf==='ambos'?`${n(c,'conflicto','conflictos')}: se guardan los dos`:`${n(c,'conflicto','conflictos')}: gana ${cf==='destino'?'el destino':'este equipo'}`),op.borrar?'se propagan los borrados':'no se borra nada'].filter(Boolean).join(' · ');
+ if(op.simular)return con2(cab+`<span class="a">Simulación.</span> ${txt}`,quedan?2:0);
+ if(!op.si)return con2(cab+txt+'\n<span class="a">¿Seguir? (s/n)</span>  <span class="g">En el prototipo, repite con --si.</span>',2);
+ return con2(cab+`<span class="v">Terminado.</span> ${txt}\nLo sustituido se guarda 7 días.`,quedan?2:0)}
+let salida='<span class="g">Escribe una orden o pulsa un ejemplo. Es una simulación: no ejecuta nada.</span>\n',pasadas=[],pos=0;
+function lanzar(t){t=t.trim();if(!t)return;pasadas.push(t);pos=pasadas.length;const[s,c]=ejecutar(t);salida+=`\n<span class="p">C:\\Proyectos\\web&gt;</span> ${esc(t)}\n${s}\n<span class="g">código de salida ${c}</span>\n`;$('#sal').innerHTML=salida;$('#sal').scrollTop=1e6;$('#orden').value=''}
+const EJ=['copia estado --todos','copia diferencias','copia traer --simular','copia sincronizar --si','copia llevar app','copia opciones --reservar 2h','copia estado --json','copia historial'];
+const cli=()=>`<h1>Línea de comandos</h1><p class="mut" style="margin:0 0 14px">No es una pantalla del programa: aquí pruebas las órdenes de <b>copia.exe</b> y lees el manual que irá en cada copia.md</p>
+ <div class="row ej" style="margin-bottom:10px">${EJ.map(e=>`<button data-ej="${e}">${e}</button>`).join('')}</div>
+ <div class="term"><div id="sal" tabindex="0" role="log" aria-label="Salida">${salida}</div><form id="fo"><label for="orden" class="p">C:\\Proyectos\\web&gt;</label><input id="orden" autocomplete="off" spellcheck="false" placeholder="copia …"></form></div>
+ <h2 style="margin:20px 0 8px">El manual, tal como quedará en copia.md</h2><div class="box"><pre class="man" tabindex="0">${esc(MANUAL)}</pre></div>`;
+
+/* ---------- Marco ---------- */
+const NAV=[[0,'Buscar proyectos'],['proyectos','Elegir proyectos'],[0,'Revisar diferencias'],[0,'Sincronizar'],[0,'Historial y versiones'],[0,'Opciones del proyecto'],[0,'Hilos de copia'],['cli','Línea de comandos']];
+function pinta(){
+ const foco=document.activeElement?.id,y=$('#main').scrollTop,v=vista==='destinos'?'proyectos':vista;
+ $('#nav').innerHTML=NAV.map(([k,t])=>`<button ${k?`data-ir="${k}" id="n${k}"`:'disabled title="Sin cambios en la 0.1.5"'} ${k===v?'aria-current="page"':''}>${t}</button>`).join('');
+ $('#main').innerHTML=`<div class="in"><div class="demo">Datos de ejemplo. No se conecta a nada ni toca archivos.${vista==='destinos'?' En el programa esto sigue siendo una ventana.':''}</div>${({proyectos,destinos,cli})[vista]()}</div>${vista==='destinos'?`<div class="in" style="flex:none;position:sticky;bottom:0">${pieDest()}</div>`:''}`;
+ $('#main').scrollTop=y;if(foco)document.getElementById(foco)?.focus({preventScroll:true});
+ if(vista==='cli'){$('#sal').scrollTop=1e6;$('#fo').onsubmit=e=>{e.preventDefault();lanzar($('#orden').value)};$('#orden').onkeydown=e=>{if(e.key==='ArrowUp'&&pos>0)$('#orden').value=pasadas[--pos];else if(e.key==='ArrowDown'&&pos<pasadas.length)$('#orden').value=pasadas[++pos]||'';else return;e.preventDefault()}}
+}
+let siD,meD;
+function pregunta(t,x,si,f,otro){$('#dt').textContent=t;$('#dx').textContent=x;$('#ds').textContent=si;siD=f;$('#dn').hidden=!f;$('#dm').hidden=!otro;if(otro){$('#dm').textContent=otro[0];meD=otro[1]}$('#dlg').showModal()}
+$('#dn').onclick=()=>$('#dlg').close();$('#ds').onclick=()=>{$('#dlg').close();siD?.()};$('#dm').onclick=()=>{$('#dlg').close();meD?.()};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.closest('dialog'))return;const d=b.dataset;
+ if(d.ir){vista=d.ir;ed=null;$('#main').scrollTop=0;history.replaceState(0,'','#'+vista);pinta()}
+ else if(b.id==='tema'){const r=document.documentElement;r.dataset.theme=r.dataset.theme==='dark'?'light':'dark'}
+ else if(b.id==='todos')compararTodos();
+ else if(b.id==='cancelar'){parar();prog={};acabado=Object.keys(hechos).length>0;pinta()}
+ else if(d.otra)compararTodos([d.otra]);
+ else if(d.fil){filtro=d.fil;pinta()}
+ else if(d.dest)abrir(d.dest);
+ else if(d.rev){const p=P.find(x=>x.id===d.rev);if(!p.d.some(Boolean))abrir(p.id);else pregunta(p.nombre,'Aquí se abre «Revisar diferencias», la pantalla que ya tienes, con este proyecto.','Entendido',null)}
+ else if(d.cambiar){const s=ed.s[d.cambiar];s.nuevo={...con(s.sel)};delete s.nuevo.id;s.cambia=true;s.txt='';pinta()}
+ else if(d.probar){const s=ed.s[d.probar],x=abierto(s)?s.nuevo:con(s.sel);s.txt=!completo(x)?'Faltan datos, o la ruta no está completa.':s.sel==='usb'?'No responde.':'Conecta bien.';pinta()}
+ else if(b.id==='inter'){ed.s.reverse();pinta()}
+ else if(b.id==='volver'){ed=null;vista='proyectos';pinta()}
+ else if(b.id==='guardar')guardar();
+ else if(d.ej)lanzar(d.ej)});
+document.addEventListener('change',e=>{const i=e.target.dataset.sel;if(i===undefined)return;const v=e.target.value;ed.s[i]={sel:v,nuevo:v.startsWith('+')?vacio(v.slice(1)):null,cambia:false,txt:''};pinta()});
+document.addEventListener('input',e=>{const c=e.target.dataset.campo;if(c){const[i,k]=c.split(',');ed.s[i].nuevo[k]=e.target.value}});
+if(new URLSearchParams(location.search).has('claro'))document.documentElement.dataset.theme='light';
+if(['proyectos','cli'].includes(location.hash.slice(1)))vista=location.hash.slice(1);
+pinta();
+</script>
+</body>
+</html>

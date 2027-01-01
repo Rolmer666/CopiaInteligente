@@ -1,0 +1,45 @@
+﻿COPIA INTELIGENTE {version}
+
+Mantiene iguales tus proyectos y carpetas entre este equipo y otra carpeta,
+una carpeta de red o un servidor SFTP. Enseña los cambios antes de copiar.
+
+Necesita Windows 10 u 11 de 64 bits. No hay que instalar nada más.
+
+
+EMPEZAR
+
+1. Descomprime todo en una carpeta tuya. Recomendada:
+   %LOCALAPPDATA%\CopiaInteligente
+   Los ejemplos del manual usan esa carpeta. No lo abras desde dentro del .zip.
+2. Abre CopiaInteligente.exe.
+3. Añade una carpeta, di si es un proyecto o una carpeta normal, elige su
+   destino y pulsa «Comparar».
+
+El programa no está firmado: Windows puede avisar la primera vez. Si el .zip
+te ha llegado de quien esperabas, pulsa «Más información» y «Ejecutar de
+todas formas».
+
+
+QUÉ HAY
+
+CopiaInteligente.exe   La ventana.
+copia.exe              Lo mismo, desde la terminal. Empieza por: copia ayuda
+LICENCIAS              Licencias del software de terceros que incluye.
+
+
+ACTUALIZAR
+
+El programa avisa al abrirse si hay una versión nueva y la instala si quieres.
+Hazlo en todos tus equipos. También puedes cerrarlo y sustituir los dos .exe a
+mano. Conserva siempre la carpeta «datos»: tiene tus proyectos, ajustes y versiones guardadas.
+
+
+PASARLO A OTRA PERSONA
+
+Dale este .zip, no tu carpeta: «datos» contiene tus servidores y rutas.
+
+
+QUITARLO
+
+Borra la carpeta. Tus proyectos no se tocan, pero se pierden los ajustes y
+las versiones guardadas en este equipo.

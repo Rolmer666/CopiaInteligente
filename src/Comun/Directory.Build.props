@@ -1,0 +1,7 @@
+<Project>
+  <!-- Intermedios y compilado fuera de OneDrive. -->
+  <PropertyGroup>
+    <BaseIntermediateOutputPath>$(LOCALAPPDATA)\CopiaInteligente-obj\CopiaInteligente-comun\</BaseIntermediateOutputPath>
+    <BaseOutputPath>$(LOCALAPPDATA)\CopiaInteligente-bin\CopiaInteligente-comun\</BaseOutputPath>
+  </PropertyGroup>
+</Project>

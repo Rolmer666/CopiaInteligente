@@ -1,0 +1,42 @@
+<Window x:Class="CopiaInteligente.DestinosWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:CopiaInteligente"
+        Title="Destinos del proyecto" Width="860" SizeToContent="Height" ResizeMode="NoResize" WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+  <Window.Resources>
+    <DataTemplate x:Key="Destino">
+      <Border Style="{StaticResource Caja}" Background="{Binding Tono.Fondo}" BorderBrush="{Binding Tono.Marco}" Padding="16"><StackPanel>
+        <DockPanel Margin="0,0,0,10"><Border Style="{StaticResource Caja}" BorderBrush="{DynamicResource TextFillColorPrimaryBrush}" Width="26" Height="26" Margin="0,0,10,0"><TextBlock Text="{Binding Puesto}" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+          <StackPanel><TextBlock Text="{Binding Titulo}" FontSize="16" FontWeight="SemiBold"/><TextBlock Text="{Binding Papel}" Style="{StaticResource Sub}"/></StackPanel></DockPanel>
+        <ComboBox ItemsSource="{Binding Opciones}" SelectedItem="{Binding Elegida}" HorizontalAlignment="Stretch" AutomationProperties.Name="{Binding Titulo}">
+          <ComboBox.ItemContainerStyle><Style TargetType="ComboBoxItem" BasedOn="{StaticResource {x:Type ComboBoxItem}}"><Setter Property="IsEnabled" Value="{Binding Puede}"/></Style></ComboBox.ItemContainerStyle>
+          <ComboBox.ItemTemplate><DataTemplate><DockPanel>
+            <Border Visibility="{Binding VerSigla}" Style="{StaticResource Caja}" Background="{DynamicResource SolidBackgroundFillColorBaseBrush}" BorderBrush="{DynamicResource TextFillColorSecondaryBrush}" Width="52" Height="24" Margin="0,0,10,0" VerticalAlignment="Center"><TextBlock Text="{Binding Sigla}" FontSize="12" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+            <StackPanel VerticalAlignment="Center" MaxWidth="440" HorizontalAlignment="Left"><TextBlock Text="{Binding Texto}" FontWeight="{Binding Peso}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Texto}"/><TextBlock Text="{Binding Detalle}" Visibility="{Binding VerDetalle}" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis"/></StackPanel></DockPanel></DataTemplate></ComboBox.ItemTemplate></ComboBox>
+        <TextBlock Visibility="{Binding VerHecha}" Text="{Binding NotaHecha}" Style="{StaticResource Sub}" Margin="0,10,0,0"/>
+        <StackPanel Visibility="{Binding VerCarpeta}">
+          <TextBlock Text="Carpeta, por ejemplo \\servidor\proyectos o D:\Copias" Style="{StaticResource Sub}" Margin="0,10,0,4"/>
+          <DockPanel><Button DockPanel.Dock="Right" Content="Elegir…" Click="ElegirCarpeta" Margin="8,0,0,0"/><TextBox Text="{Binding Carpeta, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Carpeta"/></DockPanel>
+          <TextBlock Text="Se entra con tu sesión de Windows. Si la carpeta pide otro usuario, ábrela antes en el Explorador y guarda allí la credencial." Style="{StaticResource Sub}" Margin="0,8,0,0"/>
+        </StackPanel>
+        <StackPanel Visibility="{Binding VerSftp}">
+          <Grid Margin="0,10,0,0"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="90"/></Grid.ColumnDefinitions>
+            <StackPanel Margin="0,0,8,0"><TextBlock Text="Servidor" Style="{StaticResource Sub}"/><TextBox Text="{Binding Servidor, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Servidor"/></StackPanel>
+            <StackPanel Grid.Column="1"><TextBlock Text="Puerto" Style="{StaticResource Sub}"/><TextBox Text="{Binding Puerto, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Puerto"/></StackPanel></Grid>
+          <TextBlock Text="Usuario" Style="{StaticResource Sub}" Margin="0,8,0,0"/><TextBox Text="{Binding Usuario, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Usuario"/>
+          <TextBlock Text="Carpeta en el servidor" Style="{StaticResource Sub}" Margin="0,8,0,0"/><TextBox Text="{Binding CarpetaSftp, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Carpeta en el servidor"/>
+          <TextBlock Text="{Binding NotaClave}" Style="{StaticResource Sub}" Margin="0,8,0,0"/>
+        </StackPanel>
+        <StackPanel Visibility="{Binding VerProbar}"><StackPanel Orientation="Horizontal" Margin="0,14,0,0"><Button Content="Cambiar datos…" Visibility="{Binding VerHecha}" Margin="0,0,8,0" Click="CambiarDatos"/><Button Content="Probar conexión" Click="Probar"/></StackPanel>
+          <TextBlock Text="{Binding Resultado}" TextWrapping="Wrap" Margin="0,8,0,0"/></StackPanel>
+      </StackPanel></Border>
+    </DataTemplate>
+  </Window.Resources>
+  <Border x:Name="Raiz" Background="{DynamicResource SolidBackgroundFillColorBaseBrush}"><StackPanel Margin="22">
+    <DockPanel Margin="0,0,0,4"><local:Emblema x:Name="Emblema" Width="46" Height="46" Margin="0,0,14,0"/><StackPanel><TextBlock Text="Nombre del proyecto en el destino" Style="{StaticResource Sub}"/>
+    <TextBox x:Name="Nombre" Margin="0,4,0,0"/></StackPanel></DockPanel>
+    <TextBlock Text="Tiene que ser el mismo en todos los equipos que compartan este proyecto." Style="{StaticResource Sub}" Margin="0,0,0,14"/>
+    <Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="16"/><ColumnDefinition/></Grid.ColumnDefinitions>
+      <ContentControl x:Name="Uno" ContentTemplate="{StaticResource Destino}" Focusable="False"/><ContentControl x:Name="Dos" Grid.Column="2" ContentTemplate="{StaticResource Destino}" Focusable="False"/></Grid>
+    <TextBlock Text="Elige una conexión que ya tengas o crea una nueva: cada proyecto va en su propia carpeta. Se usa el primero que responda. Si la carpeta no existe, te pregunta si la crea. Al guardar se crea copia.md en el proyecto, si no existe, con las opciones de la copia explicadas para tu IA." Style="{StaticResource Sub}" Margin="0,14,0,14"/>
+    <DockPanel><Button Content="Intercambiar prioridad" Click="Intercambiar"/>
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right"><Button Content="Cancelar" IsCancel="True" Margin="0,0,8,0"/><Button Content="Guardar" Click="Guardar" Background="{DynamicResource AccentFillColorDefaultBrush}" Foreground="{DynamicResource TextOnAccentFillColorPrimaryBrush}"/></StackPanel></DockPanel>
+  </StackPanel></Border>
+</Window>

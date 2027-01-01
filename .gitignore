@@ -1,0 +1,15 @@
+# Del propio programa: nombres de equipos, historial y ajustes
+copia.md
+datos/
+ajustes.json*
+
+# Se generan
+bin/
+obj/
+dist/
+*.user
+
+# Solo en local: enseñan rutas de este equipo
+boceto/capturas/
+.github/modernize/
+.claude/

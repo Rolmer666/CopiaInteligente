@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Copia inteligente · prototipo 0.1.4</title>
+<link rel="icon" href="logo/logo.png">
+<style>
+:root{--bg:#202020;--side:#2c2c2c;--card:#2b2b2b;--ctl:#343434;--line:#151515;--tx:#fff;--tx2:#c2c2c2;--ac:#4cc2ff;--onac:#00202e;--sel:#344d5a;
+--azul:#22344a;--azul2:#1f5288;--mor:#372a45;--mor2:#68418c;--amb:#40321d;--amb2:#7d5713;--ver:#20382a;--ver2:#22703e;--roj:#452627;--roj2:#8c3135}
+[data-theme=light]{--bg:#f6f6f6;--side:#ececec;--card:#fff;--ctl:#fbfbfb;--line:#c9c9c9;--tx:#1b1b1b;--tx2:#555;--ac:#0067c0;--onac:#fff;--sel:#d3e4f1;
+--azul:#edf4fc;--azul2:#8fb6df;--mor:#f6f0fb;--mor2:#bd9cda;--amb:#fdf6e8;--amb2:#d9ae63;--ver:#eef8f1;--ver2:#8cc7a0;--roj:#fdf0f0;--roj2:#dd9c9e}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.4 "Segoe UI Variable Text","Segoe UI",sans-serif;height:100vh;display:grid;grid-template-columns:250px minmax(0,1fr)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:var(--ctl);border:1.5px solid var(--line);border-radius:6px;padding:7px 14px}
+button:hover:not(:disabled){filter:brightness(1.12)}[data-theme=light] button:hover:not(:disabled){filter:brightness(.96)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:2px solid var(--tx);outline-offset:2px}
+input[type=text],input[type=datetime-local],select,textarea{background:var(--ctl);border:1.5px solid var(--line);border-radius:6px;padding:7px 10px}
+[data-theme=dark] input{color-scheme:dark}
+.pri{background:var(--ac);color:var(--onac);border-color:transparent}
+.mut{color:var(--tx2);font-size:12px}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.sp{flex:1}
+aside{background:var(--side);padding:14px 12px;display:flex;flex-direction:column;overflow:auto}
+aside .logo{width:36px}
+aside .act{background:var(--ctl);border-radius:8px;padding:12px 14px;margin:12px 0 14px}
+nav button{display:flex;width:100%;border:0;background:none;padding:10px 12px;margin:1px 0;border-radius:4px;text-align:left}
+nav button[aria-current]{background:var(--sel);font-weight:600}
+nav .new{margin-left:auto;font-size:11px;font-weight:400;color:var(--tx2)}
+main{overflow:auto;padding:22px 30px 0 26px;display:flex;flex-direction:column}
+main>.in{max-width:1000px;width:100%;flex:1}
+h1{font-size:26px;margin:0 0 2px;font-weight:600}h2{font-size:16px;margin:0 0 2px;font-weight:600}
+.demo{font-size:12px;color:var(--tx2);margin-bottom:12px}.demo button{font-size:12px;padding:2px 8px}
+.box{border:1.5px solid var(--line);background:var(--card);border-radius:7px;padding:14px 16px;margin:0 0 12px}
+.azul{background:var(--azul);border-color:var(--azul2)}.mor{background:var(--mor);border-color:var(--mor2)}.amb{background:var(--amb);border-color:var(--amb2)}.ver{background:var(--ver);border-color:var(--ver2)}.roj{background:var(--roj);border-color:var(--roj2)}
+fieldset{border:1.5px solid var(--line);background:var(--card);border-radius:7px;padding:14px 16px;margin:0 0 12px;min-width:0}
+legend{float:left;width:100%;padding:0;font-size:16px;font-weight:600}legend+*{clear:both}
+.ops{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:10px}
+.op{position:relative;display:block;border:1.5px solid var(--line);background:var(--ctl);border-radius:6px;padding:10px 12px;cursor:pointer}
+.op input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.op b{display:block;font-weight:600}.op .mut{display:block}
+.op:has(:checked){background:var(--azul);border-color:var(--ac)}.op:has(:checked) b::before{content:"✓ "}
+.op:has(:focus-visible){outline:2px solid var(--tx);outline-offset:2px}
+.op:has(:disabled){opacity:.5}
+.sub{margin-top:12px;padding-top:12px;border-top:1px solid #8884}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--azul2);background:var(--azul);border-radius:6px;padding:4px 6px 4px 10px}
+.chip button{border:0;background:none;padding:1px 7px}
+ol{list-style:none;margin:8px 0 0;padding:0}ol li{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);background:var(--ctl);border-radius:6px;padding:5px 6px 5px 12px;margin-bottom:5px;max-width:460px}
+pre{font:12px/1.6 Consolas,monospace;margin:10px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}pre mark{background:var(--ver);color:inherit;outline:1px solid var(--ver2)}
+summary{cursor:pointer}
+.pie{position:sticky;bottom:0;background:var(--bg);padding:12px 0 16px;border-top:1px solid #8884;margin-top:4px}
+.num{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}.num .op{min-width:58px;text-align:center;padding:8px 12px}.num .op.auto{text-align:left;min-width:210px}
+.tag{display:inline-block;border:1.5px solid var(--line);border-radius:5px;padding:2px 8px;font-size:12px;white-space:nowrap}
+.fil{display:flex;gap:6px;margin:0 0 10px;flex-wrap:wrap}.fil button[aria-pressed=true]{border-color:var(--tx)}
+.dia{margin:14px 0 6px;font-weight:600}
+.cop{padding:0;overflow:hidden}.cop>button{display:grid;grid-template-columns:54px minmax(0,1fr) auto 16px;gap:12px;align-items:center;width:100%;background:none;border:0;border-radius:0;text-align:left;padding:11px 16px}
+.cop>button:focus-visible{outline-offset:-3px}
+.det{padding:2px 16px 14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px}.det .box{margin:0;display:flex;flex-direction:column}
+.det ul{margin:8px 0;padding-left:18px;font-size:12px;flex:1}
+.tot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 18px;margin-top:12px}.tot b{display:block;overflow-wrap:anywhere;font-weight:600}
+dialog{background:var(--bg);color:var(--tx);border:1.5px solid var(--line);border-radius:8px;padding:22px;width:480px;max-width:92vw}dialog::backdrop{background:#0009}
+@media(max-width:760px){body{grid-template-columns:1fr;height:auto}.tot{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<aside>
+  <div class="row" style="flex-wrap:nowrap"><img class="logo" src="logo/logo.png" alt=""><div><b>Copia inteligente</b><div class="mut">prototipo 0.1.4</div></div></div>
+  <div class="act"><div class="mut">Proyecto activo</div><b id="activo"></b><div class="mut">Red local. Prioridad 1</div></div>
+  <nav id="nav" aria-label="Secciones"></nav><div class="sp"></div>
+  <button id="tema">Tema claro / oscuro</button>
+</aside>
+<main id="main"></main>
+<dialog id="dlg" aria-labelledby="dt"><h2 id="dt"></h2><p id="dx"></p><div class="row" style="justify-content:flex-end"><button id="dn">Cancelar</button><button class="pri" id="ds"></button></div></dialog>
+<script>
+const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)];
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const AQUI='SOBREMESA',HOY=new Date(2027,0,1,18,40);
+const p2=n=>String(n).padStart(2,'0'),iso=d=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}T${p2(d.getHours())}:${p2(d.getMinutes())}`;
+const n=(k,uno,varios)=>`${k} ${k===1?uno:varios}`;
+let vista='opciones';
+
+/* ---------- 1. Opciones del proyecto (copia.md) ---------- */
+const base=()=>({tipo:'sin definir',reserva:'ninguno',hasta:'',sentido:'cualquiera',conflicto:'conservar ambos',equipos:['SOBREMESA','PORTATIL'],excluir:['dist/'],notas:'El servidor de pruebas se reinicia los lunes.'});
+let guardado=base(),o=base();
+const OPC={
+ tipo:['¿Trabajo o personal?','Solo sirve para clasificarlo. No cambia lo que se copia.',[['trabajo','Trabajo',''],['personal','Personal',''],['sin definir','Sin definir','']]],
+ sentido:['¿Hacia dónde se puede copiar?','Vale para todos los equipos.',[['cualquiera','En los dos sentidos','Traer, llevar o sincronizar'],['solo traer','Solo traer','Nadie cambia el destino. Para versiones cerradas'],['solo llevar','Solo llevar','El destino es un respaldo: nadie recibe sus cambios']]],
+ conflicto:['Si un archivo cambió en los dos lados','Siempre podrás decidir otra cosa antes de copiar.',[['conservar ambos','Guardar los dos','Lo más seguro'],['gana la prioridad','Gana el equipo principal','Tú ordenas los equipos']]]};
+const radios=(clave,lista,valor,off)=>`<div class="ops">${lista.map(([v,t,s],i)=>`<label class="op"><input type="radio" id="${clave}${i}" name="${clave}" value="${v}" ${v===valor?'checked':''} ${off?'disabled':''}><b>${t}</b>${s?`<span class="mut">${s}</span>`:''}</label>`).join('')}</div>`;
+const grupo=(k,extra='')=>`<fieldset><legend>${OPC[k][0]}</legend><div class="mut">${OPC[k][1]}</div>${radios(k,OPC[k][2],o[k])}${extra}</fieldset>`;
+const lineas=x=>[`- Tipo: ${x.tipo}`,`- Reservado para: ${x.reserva}${x.reserva!=='ninguno'&&x.hasta?' hasta '+x.hasta.replace('T',' '):''}`,`- Sentido permitido: ${x.sentido}`,`- Equipos por prioridad: ${x.conflicto==='gana la prioridad'?x.equipos.join(', '):'ninguno'}`,`- En conflicto: ${x.conflicto}`,`- Excluir también: ${x.excluir.join(', ')||'nada'}`];
+const cambios=()=>{const a=lineas(guardado),b=lineas(o);return b.filter((l,i)=>l!==a[i]).length+(o.notas!==guardado.notas)};
+const caducada=()=>o.reserva!=='ninguno'&&o.hasta&&new Date(o.hasta)<=HOY;
+function opciones(){
+ const otro=o.reserva!=='ninguno'&&o.reserva!==AQUI,a=lineas(guardado);
+ const prioridad=o.conflicto!=='gana la prioridad'?'':`<div class="sub"><b>Orden de los equipos</b><div class="mut">El primero es el principal.</div><ol>${o.equipos.map((e,i)=>`<li><span>${i+1}. ${e}${e===AQUI?' <span class="mut">(este equipo)</span>':''}</span><span class="sp"></span><button id="sub${i}" data-mover="${i},-1" ${i?'':'disabled'} aria-label="Subir ${e}">Subir</button><button id="baj${i}" data-mover="${i},1" ${i<o.equipos.length-1?'':'disabled'} aria-label="Bajar ${e}">Bajar</button></li>`).join('')}</ol></div>`;
+ const reserva=otro?`<div class="box amb" style="margin:10px 0 0"><b>Lo tiene reservado ${o.reserva}, hasta hoy a las 21:00</b><div>Puedes traer cambios, pero no llevarlos. La reserva la quita ${o.reserva} o su hora de fin.</div></div>`:
+ radios('reserva',[['ninguno','Cualquier equipo',''],[AQUI,'Solo este equipo','Los demás pueden traer, pero no llevar']],o.reserva)+(o.reserva===AQUI?`<div class="sub"><div class="row"><label for="hasta"><b>Hasta</b></label><input type="datetime-local" id="hasta" value="${o.hasta}"><button id="h2" data-hasta="2">2 horas</button><button id="hh" data-hasta="hoy">Hoy a las 21:00</button><button id="hm" data-hasta="man">Mañana a las 21:00</button><button id="hs" data-hasta="">Sin hora de fin</button></div><div class="mut" id="avisoHasta" role="status" style="margin-top:6px">${avisoHasta()}</div></div>`:'');
+ return `<h1>Opciones del proyecto</h1><p class="mut" style="margin:0 0 14px">${proyecto().nombre} · se guardan en su copia.md y valen para todos los equipos</p>
+ ${grupo('tipo')}
+ <fieldset><legend>¿Quién puede cambiar el destino?</legend><div class="mut">Resérvalo mientras trabajas, para que otro equipo no te lo cambie.</div>${reserva}</fieldset>
+ ${grupo('sentido')}${grupo('conflicto',prioridad)}
+ <fieldset><legend>¿Qué más no quieres copiar?</legend><div class="mut">Además de lo que nunca se copia: .git, node_modules, .env, claves privadas…</div>
+ <div class="row" style="margin-top:10px">${o.excluir.map((x,i)=>`<span class="chip">${esc(x)}<button id="q${i}" data-quitar="${i}" aria-label="Volver a copiar ${esc(x)}">Quitar</button></span>`).join('')||'<span class="mut">Nada más.</span>'}</div>
+ <div class="row" style="margin-top:10px">${[['dist/','Compilados (dist/)'],['*.log','Registros (*.log)'],['logs/','Carpeta logs/'],['*.zip','Comprimidos (*.zip)']].filter(x=>!o.excluir.includes(x[0])).map(x=>`<button data-excluir="${x[0]}" id="e${x[0]}">+ ${x[1]}</button>`).join('')}</div>
+ <div class="row" style="margin-top:8px"><input type="text" id="otra" aria-label="Otra carpeta o tipo de archivo" placeholder="Otra: datos/ o *.bak"><button id="anadir">Añadir</button><span class="mut">Una carpeta acaba en /</span></div></fieldset>
+ <fieldset><legend>Notas</legend><label class="mut" for="notas">Lo que deba saber otra persona o una IA. No escribas contraseñas.</label><textarea id="notas" rows="3" style="width:100%;margin-top:8px;resize:vertical">${esc(o.notas)}</textarea></fieldset>
+ <details class="box" id="previa" ${previa?'open':''}><summary>Ver cómo queda copia.md</summary><pre id="texto">${textoPrevio()}</pre><div class="mut" style="margin-top:8px">El historial no se edita: cada copia añade su parte y conserva lo anterior.</div></details>`;
+}
+let previa=false;
+const avisoHasta=()=>caducada()?'Esa hora ya ha pasado: la reserva no tendría efecto.':o.hasta?'Después, cualquier equipo podrá volver a llevar cambios.':'Seguirá reservado hasta que lo quites aquí y sincronices.';
+function textoPrevio(){const a=lineas(guardado);return '## Configuración\n\n'+lineas(o).map((l,i)=>l===a[i]?esc(l):`<mark>${esc(l)}</mark>`).join('\n')+'\n\n## Notas\n\n'+(o.notas===guardado.notas?esc(o.notas):`<mark>${esc(o.notas)}</mark>`)}
+function pieOpciones(){const c=cambios();return `<div class="pie row"><span id="estado" role="status">${c?n(c,'cambio','cambios')+' sin guardar':recien?'Guardado en este equipo. Sincroniza para que llegue a los demás.':'Sin cambios'}</span><span class="sp"></span><button id="descartar" ${c?'':'disabled'}>Descartar</button><button class="pri" id="guardar" ${c&&!caducada()?'':'disabled'}>Guardar</button></div>`}
+let recien=false;
+
+/* ---------- 2. Hilos ---------- */
+const VIAS=[['local','Carpeta de este equipo o disco USB','Depende del disco. En uno USB o mecánico suelen ir mejor pocos.',6],['smb','Carpeta compartida (SMB)','Depende de la red y del servidor.',4],['sftp','SFTP','Algunos servidores limitan cuántas conexiones aceptan a la vez.',4]];
+const N=[1,2,4,6,8,12];
+let hilos={local:'auto',smb:'auto',sftp:'auto'};
+const pantallaHilos=()=>`<h1>Hilos de copia</h1><p class="mut" style="margin:0 0 14px">Cuántos archivos se copian a la vez · solo en este equipo, para todos los proyectos</p>
+ ${VIAS.map(([k,t,s,r])=>{const v=hilos[k],lento=v!=='auto'&&v>r;return `<fieldset><legend>${t} ${k==='smb'?'<span class="tag azul" style="font-weight:400">En uso ahora</span>':''}</legend><div class="mut">${s}</div>
+ <div class="num"><label class="op auto"><input type="radio" name="${k}" id="${k}a" value="auto" ${v==='auto'?'checked':''}><b>Recomendado: ${r}</b></label>${N.map(x=>`<label class="op"><input type="radio" name="${k}" id="${k}${x}" value="${x}" ${v===x?'checked':''} aria-label="${n(x,'hilo','hilos')}"><b>${x}</b></label>`).join('')}</div>
+ <div class="mut" role="status" style="margin-top:8px">${v==='auto'?`Se usan ${r}. Si una versión nueva cambia la recomendación, se aplica sola.`:lento?'Más que lo recomendado: gasta más y puede no ir más rápido.':v<r?'Menos que lo recomendado: más lento, pero carga menos el equipo y la red.':'Igual que lo recomendado, pero fijo.'}</div></fieldset>`}).join('')}
+ <div class="box"><b>¿No sabes cuál elegir?</b><div>Deja el recomendado. Si el equipo o la red van lentos mientras copias, baja el número.</div></div>`;
+const pieHilos=()=>`<div class="pie row"><span role="status">Se guarda al elegir y vale desde la próxima copia.</span><span class="sp"></span><button id="reco" ${Object.values(hilos).every(x=>x==='auto')?'disabled':''}>Usar los recomendados</button></div>`;
+
+/* ---------- 3. Historial ---------- */
+const PROY=[
+ {id:'web',nombre:'Proyecto web',carpeta:'C:\\Proyectos\\web',destino:'\\\\servidor\\proyectos\\web',copias:[
+  {f:[2027,0,1,17,52],eq:'SOBREMESA',s:'Sincronizar',c:'6 llevados, 2 traídos',
+   aqui:[38,['src/Cliente.php','PROGRESS.md']],dest:[61,['src/Factura.php','src/Rutas.php','docs/guia.md','CHANGELOG.md']]},
+  {f:[2026,11,31,20,5],eq:'SOBREMESA',s:'Traer',c:'9 traídos, 1 borrado aquí',
+   aqui:[124,['src/Factura.php','src/Impuestos.php','src/Cliente.php','tests/FacturaTest.php','README.md','TODO.md','viejo/prueba.php']]},
+  {f:[2026,11,30,9,30],eq:'PORTATIL',s:'Traer',c:'3 traídos',fuera:1},
+  {f:[2026,11,28,19,10],eq:'PORTATIL',s:'Llevar',c:'5 llevados',dest:[47,['src/Factura.php','src/Rutas.php','TODO.md']]},
+  {f:[2026,11,22,18,0],eq:'SOBREMESA',s:'Llevar',c:'12 llevados'},
+  {f:[2026,11,18,10,15],eq:'SOBREMESA',s:'Llevar',c:'214 llevados',primera:1}]},
+ {id:'her',nombre:'Herramienta',carpeta:'C:\\Proyectos\\herramienta',destino:'\\\\servidor\\proyectos\\herramienta',copias:[
+  {f:[2026,11,19,12,40],eq:'PORTATIL',s:'Llevar',c:'86 llevados',primera:1}]}];
+let sel='web',filtro='todo',abierta=0;
+const proyecto=()=>PROY.find(p=>p.id===sel);
+const DIA=864e5,dm=d=>`${p2(d.getDate())}/${p2(d.getMonth()+1)}`,hm=d=>`${p2(d.getHours())}:${p2(d.getMinutes())}`;
+const caduca=c=>new Date(+new Date(...c.f)+7*DIA);
+const puede=c=>!!(c.aqui||c.dest)&&caduca(c)>HOY;
+const cuantos=c=>(c.aqui?.[1].length||0)+(c.dest?.[1].length||0);
+const nomDia=d=>{const h=Math.round((new Date(2027,0,1)-new Date(d.getFullYear(),d.getMonth(),d.getDate()))/DIA);return (h===0?'Hoy, ':h===1?'Ayer, ':'')+d.toLocaleDateString('es-ES',{day:'numeric',month:'long',year:'numeric'})};
+function estado(c){
+ if(puede(c))return['ver',`Se ${cuantos(c)===1?'puede':'pueden'} recuperar ${n(cuantos(c),'archivo','archivos')} · hasta el ${dm(caduca(c))}`];
+ if(c.fuera)return['amb',`Solo desde ${c.eq} · hasta el ${dm(caduca(c))}`];
+ return['','Solo registro'];
+}
+function caja(c,i,lado){
+ const x=c[lado];if(!x)return'';const d=lado==='dest',t=`${x[1].length>1?'Los':'El'} ${n(x[1].length,'archivo','archivos')} que había ${d?'en el destino':'en este equipo'}`;
+ return `<div class="box ${d?'mor':'azul'}"><b>${t}</b><div class="mut">${x[0]} KB · ${d?'versión guardada en el destino':'versión guardada en este equipo'}</div><ul>${x[1].slice(0,4).map(a=>`<li>${a}</li>`).join('')}${x[1].length>4?`<li>y ${x[1].length-4} más</li>`:''}</ul><div><button data-rest="${i},${lado}">Ver y restaurar</button></div></div>`}
+function historial(){
+ const p=proyecto(),ok=p.copias.filter(puede),tot=ok.reduce((a,c)=>a+cuantos(c),0);let dia='';
+ const filas=p.copias.map((c,i)=>{
+  if(filtro==='rec'&&!puede(c))return'';
+  const d=new Date(...c.f),nd=nomDia(d),cab=nd!==dia?`<div class="dia">${nd}</div>`:'';dia=nd;const [tono,txt]=estado(c),ab=abierta===i;
+  return `${cab}<div class="box cop" style="margin-bottom:8px"><button id="c${i}" data-abrir="${i}" aria-expanded="${ab}"><b>${hm(d)}</b><span><b>${c.s}</b> desde ${c.eq}${c.eq===AQUI?' <span class="mut">(este equipo)</span>':''}<span class="mut" style="display:block">${c.c}</span></span><span class="tag ${tono}">${txt}</span><span aria-hidden="true">${ab?'▴':'▾'}</span></button>${ab?`<div class="det">${puede(c)?caja(c,i,'aqui')+caja(c,i,'dest'):`<div class="mut">${c.fuera?`${c.eq} guardó en su propio disco lo que sustituyó. Abre este programa en ese equipo para recuperarlo.`:c.primera?'Fue la primera copia: no sustituyó nada, así que no hay nada que recuperar.':`Lo que sustituyó se guardó 7 días y caducó el ${dm(caduca(c))}. Queda la constancia de la copia.`}</div>`}</div>`:''}</div>`}).join('');
+ return `<h1>Historial y versiones</h1><p class="mut" style="margin:0 0 14px">Qué se copió en cada proyecto y qué puedes recuperar</p>
+ <div class="box"><div class="row"><label for="proy">Proyecto</label><select id="proy" style="font-weight:600;min-width:240px">${PROY.map(x=>`<option value="${x.id}" ${x.id===sel?'selected':''}>${x.nombre}</option>`).join('')}</select></div>
+ <div class="tot"><div><span class="mut">En este equipo</span><b>${esc(p.carpeta)}</b></div><div><span class="mut">En el destino</span><b>${esc(p.destino)}</b></div><div><span class="mut">Puedes recuperar</span><b>${ok.length?`${n(tot,'archivo','archivos')} de ${n(ok.length,'copia','copias')}`:'Nada por ahora'}</b></div></div></div>
+ <div class="box azul"><b>Aquí no está el proyecto entero.</b> Antes de cada copia se guardan solo los archivos que se van a sustituir o borrar, durante 7 días como máximo.</div>
+ <div class="fil"><button id="ft" data-fil="todo" aria-pressed="${filtro==='todo'}">Todas las copias ${p.copias.length}</button><button id="fr" data-fil="rec" aria-pressed="${filtro==='rec'}">Se puede recuperar ${ok.length}</button></div>
+ ${filas||'<p>No hay nada que recuperar en este proyecto. Aparecerá cuando una copia sustituya o borre algo.</p>'}`;
+}
+const pieHist=()=>`<div class="pie row"><button>Abrir carpeta de este equipo</button><button>Abrir carpeta del destino</button><button>Abrir copia.md</button></div>`;
+
+/* ---------- Marco ---------- */
+const NAV=[[0,'Buscar proyectos'],[0,'Elegir proyectos'],[0,'Revisar diferencias'],[0,'Sincronizar'],['historial','Historial y versiones'],['opciones','Opciones del proyecto'],['hilos','Hilos de copia']];
+function pinta(){
+ const foco=document.activeElement?.id,y=$('#main').scrollTop;
+ $('#activo').textContent=proyecto().nombre;
+ $('#nav').innerHTML=NAV.map(([v,t])=>`<button ${v?`data-ir="${v}" id="n${v}"`:'disabled title="Sin cambios en la 0.1.4"'} ${v===vista?'aria-current="page"':''}>${t}${v==='opciones'&&cambios()?'<span class="new">sin guardar</span>':''}</button>`).join('');
+ const demo=vista==='opciones'?`Datos de ejemplo. <button id="simular">${o.reserva==='PORTATIL'?'Quitar la simulación':'Simular que lo ha reservado PORTATIL'}</button>`:vista==='hilos'?'Datos de ejemplo. Los números recomendados son provisionales: los definitivos saldrán de mediciones.':'Datos de ejemplo. Hoy es 1 de enero, 18:40.';
+ $('#main').innerHTML=`<div class="in"><div class="demo">${demo}</div>${({opciones,hilos:pantallaHilos,historial})[vista]()}</div><div class="in" style="flex:none;position:sticky;bottom:0">${({opciones:pieOpciones,hilos:pieHilos,historial:pieHist})[vista]()}</div>`;
+ $('#previa')?.addEventListener('toggle',e=>previa=e.target.open);
+ $('#main').scrollTop=y;if(foco)document.getElementById(foco)?.focus({preventScroll:true});
+}
+function suave(){ // al escribir no se repinta la pantalla entera
+ const c=cambios();recien=false;$('#estado').textContent=c?n(c,'cambio','cambios')+' sin guardar':'Sin cambios';$('#descartar').disabled=!c;$('#guardar').disabled=!c||caducada();$('#texto').innerHTML=textoPrevio();if($('#avisoHasta'))$('#avisoHasta').textContent=avisoHasta();
+}
+let siDlg=null;
+function pregunta(t,x,si,f){$('#dt').textContent=t;$('#dx').textContent=x;$('#ds').textContent=si;siDlg=f;$('#dn').hidden=!f;$('#dlg').showModal()}
+$('#dn').onclick=()=>$('#dlg').close();$('#ds').onclick=()=>{$('#dlg').close();siDlg?.()};
+function excluir(t){for(const x of t.split(',').map(s=>s.trim()).filter(Boolean))if(!o.excluir.includes(x))o.excluir.push(x);recien=false;pinta()}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.closest('dialog'))return;const d=b.dataset;
+ if(d.ir){vista=d.ir;history.replaceState(0,'','#'+vista);$('#main').scrollTop=0;pinta()}
+ else if(b.id==='tema'){const r=document.documentElement;r.dataset.theme=r.dataset.theme==='dark'?'light':'dark'}
+ else if(b.id==='simular'){if(o.reserva==='PORTATIL'){o.reserva=guardado.reserva='ninguno';o.hasta=guardado.hasta=''}else{o.reserva=guardado.reserva='PORTATIL';o.hasta=guardado.hasta='2027-01-01T21:00'}pinta()}
+ else if(d.hasta!==undefined){const h=new Date(HOY);if(d.hasta==='2')h.setHours(h.getHours()+2);else{h.setHours(21,0);if(d.hasta==='man')h.setDate(h.getDate()+1)}o.hasta=d.hasta?iso(h):'';pinta()}
+ else if(d.mover){const[i,k]=d.mover.split(',').map(Number);[o.equipos[i],o.equipos[i+k]]=[o.equipos[i+k],o.equipos[i]];recien=false;pinta()}
+ else if(d.quitar){o.excluir.splice(+d.quitar,1);recien=false;pinta()}
+ else if(d.excluir)excluir(d.excluir);
+ else if(b.id==='anadir')excluir($('#otra').value);
+ else if(b.id==='descartar'){o=structuredClone(guardado);pinta()}
+ else if(b.id==='guardar'){guardado=structuredClone(o);recien=true;pinta()}
+ else if(b.id==='reco'){hilos={local:'auto',smb:'auto',sftp:'auto'};pinta()}
+ else if(d.fil){filtro=d.fil;abierta=-1;pinta()}
+ else if(d.abrir){abierta=abierta===+d.abrir?-1:+d.abrir;pinta()}
+ else if(d.rest){const[i,l]=d.rest.split(','),c=proyecto().copias[i],k=c[l][1].length;pregunta(`${proyecto().nombre}: ${n(k,'archivo','archivos')}`,`Aquí se abre la pantalla «Restaurar» que ya tienes en la 0.1.3, con ${k===1?'el archivo':'los archivos'} de antes de la copia del ${dm(new Date(...c.f))} a las ${hm(new Date(...c.f))}.`,'Entendido',null)}
+});
+document.addEventListener('change',e=>{const t=e.target;
+ if(t.id==='proy'){if(cambios()){t.value=sel;pregunta('Tienes opciones sin guardar','Guárdalas o descártalas en «Opciones del proyecto» antes de cambiar de proyecto.','Ir a las opciones',()=>{vista='opciones';pinta()});return}sel=t.value;abierta=0;filtro='todo';pinta()}
+ else if(t.type==='radio'){if(VIAS.some(v=>v[0]===t.name))hilos[t.name]=t.value==='auto'?'auto':+t.value;else{o[t.name]=t.value;if(t.name==='reserva')o.hasta=t.value===AQUI?'2027-01-01T21:00':'';recien=false}pinta()}});
+document.addEventListener('input',e=>{if(e.target.id==='notas'){o.notas=e.target.value;suave()}else if(e.target.id==='hasta'){o.hasta=e.target.value;suave()}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='otra')excluir(e.target.value)});
+const q=new URLSearchParams(location.search);if(q.has('claro'))document.documentElement.dataset.theme='light';
+if(['opciones','hilos','historial'].includes(location.hash.slice(1)))vista=location.hash.slice(1);
+pinta();
+</script>
+</body>
+</html>

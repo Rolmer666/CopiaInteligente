@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Copia inteligente · boceto</title>
+<style>
+:root{--bg:#1c1c1c;--side:#242424;--card:#2b2b2b;--ctl:#373737;--line:#4a4a4a;--tx:#fff;--tx2:#b8b8b8;--ac:#4cc2ff;--onac:#00202e;--strip:#2c3a44;--sel:#2b4048;--ok:#5fce8a;--warn:#ffb454;--bad:#ff8a7d;--vio:#ae80e0}
+[data-theme=light]{--bg:#f3f5f8;--side:#e9ecf1;--card:#fff;--ctl:#f4f4f4;--line:#c4c8ce;--tx:#1b1b1b;--tx2:#555;--ac:#0067c0;--onac:#fff;--strip:#e1edf7;--sel:#d5e6f5;--ok:#0f7b3c;--warn:#8a5a00;--bad:#b3261e;--vio:#7b3fb3}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.4 "Segoe UI Variable Text","Segoe UI",sans-serif;height:100vh;display:grid;grid-template-columns:270px minmax(0,1fr) 300px;overflow:hidden}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer;background:var(--ctl);border:1px solid var(--ac);border-radius:5px;padding:6px 12px}
+button:hover{filter:brightness(1.12)}
+:focus-visible{outline:2px solid var(--tx);outline-offset:2px}
+select,input[type=text],input[type=password]{background:var(--ctl);border:1px solid var(--line);border-radius:5px;padding:6px 9px;width:100%}
+input[type=checkbox],input[type=radio]{accent-color:var(--ac);width:17px;height:17px;margin:0;flex:none}
+.primary{background:var(--ac);color:var(--onac);border:0;padding:11px;width:100%}
+.i{font-family:"Segoe Fluent Icons","Segoe MDL2 Assets";font-style:normal}
+.mut{color:var(--tx2);font-size:12px}.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+.card{background:var(--card);border-radius:9px;padding:14px;margin-bottom:12px}
+.row{display:flex;align-items:center;gap:10px}.sp{flex:1}
+aside.l{background:var(--side);padding:14px 12px;display:flex;flex-direction:column;overflow:auto}
+.logo{width:34px;height:34px;border-radius:6px;background:#0067c0;color:#fff;display:grid;place-items:center;font-size:18px}
+nav button{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;padding:7px 10px;margin:2px 0;border-radius:8px;text-align:left;border-left:3px solid transparent}
+nav button[aria-current=page]{background:var(--sel);border-left-color:var(--ac);font-weight:600}
+nav .c{width:27px;height:27px;border:1.5px solid var(--ac);border-radius:50%;display:grid;place-items:center;font-size:12px;flex:none}
+nav [aria-current=page] .c{background:var(--ac);color:var(--onac)}
+nav b{color:var(--ac)}
+main{padding:24px 28px;overflow:auto}
+h1{font-size:27px;margin:0 0 4px;font-weight:600}h2{font-size:16px;margin:0 0 10px;font-weight:600}
+aside.r{padding:22px 24px 22px 0;overflow:auto}
+.proj{padding:0;overflow:hidden}.proj>.row{padding:16px}
+.ic{width:50px;height:50px;border-radius:9px;display:grid;place-items:center;font-weight:700;font-size:18px;color:#fff;flex:none}
+.strip{display:block;width:100%;border:0;border-radius:0;background:var(--strip);color:var(--ac);font-weight:600;padding:7px}
+.more{padding:12px 16px}
+.pill{border-radius:20px;padding:2px 9px;font-size:12px;border:1px solid currentColor;white-space:nowrap}
+.rec{border-left:4px solid var(--vio)}
+table{width:100%;border-collapse:collapse}th{font-weight:400;color:var(--tx2);text-align:left;font-size:12px}
+th,td{padding:8px 6px;border-bottom:1px solid #80808033;vertical-align:middle}
+td select{min-width:150px}
+.scr{overflow-x:auto}
+.f{display:grid;grid-template-columns:130px minmax(0,1fr);gap:8px 10px;align-items:center}
+.bar{height:8px;border-radius:5px;background:var(--ctl);overflow:hidden}.bar i{display:block;height:100%;background:#2e9e4f}
+.opt{display:flex;gap:9px;margin:9px 0;align-items:center}
+.note{background:#b84a00;color:#fff;border-radius:6px;padding:6px 10px;font-size:12px;margin-bottom:14px}
+@media(max-width:1050px){body{grid-template-columns:220px minmax(0,1fr);height:auto;overflow:visible}aside.r{grid-column:2;padding:0 28px 24px}}
+</style>
+</head>
+<body>
+<aside class="l">
+  <div class="row" style="margin-bottom:14px"><div class="logo i">&#xE895;</div><div><b>Copia inteligente</b><div class="mut">boceto · portable</div></div></div>
+  <div class="card" id="conn"></div>
+  <nav id="nav" aria-label="Secciones"></nav>
+  <div class="sp"></div>
+  <div class="row mut" style="margin-top:20px">Tema <span class="sp"></span><button id="theme">Claro / oscuro</button></div>
+</aside>
+<main id="main"></main>
+<aside class="r" id="right"></aside>
+<script>
+const $=q=>document.querySelector(q);
+let view='proj',net='casa',open=0;
+const dest={casa:['Red local','\\\\servidor\\proyectos','Prioridad 1 · disponible'],fuera:['SFTP remoto','sftp.ejemplo.com','Prioridad 2 · la red local no responde']};
+const projects=[
+ ['WE','#5b6785','Proyecto web','Documentos\\Proyectos\\web','12 diferencias · 2 conflictos','bad',72,'subir lo de este equipo y revisar 2 conflictos'],
+ ['HE','#a8451a','Herramienta','Documentos\\Proyectos\\herramienta','3 archivos más nuevos en remoto','warn',94,'bajar, el remoto va por delante'],
+ ['DO','#2e7d5b','Documentación','Documentos\\Proyectos\\documentacion','Sincronizado hoy a las 09:12','ok',100,'nada que hacer']];
+const nav=[['proj','P','Elegir proyectos',1],['diff','D','Revisar diferencias',2],['sync','S','Sincronizar',3],['dest','&#xE968;','Destinos',''],['hist','&#xE81C;','Historial y versiones','']];
+const acts=['Subir','Bajar','Conservar ambos','No tocar'];
+const files=[
+ ['src/Factura.php','Cambiado aquí','ok','Hoy 17:40','Ayer 11:02','Subir'],
+ ['PROGRESS.md','Cambiado en los dos','bad','Hoy 17:52','Hoy 10:15','Conservar ambos'],
+ ['src/Cliente.php','Cambiado en los dos','bad','Hoy 16:20','Hoy 10:11','Conservar ambos'],
+ ['docs/guia.md','Nuevo en remoto','warn','—','Hoy 10:14','Bajar'],
+ ['tests/ClienteTest.php','Borrado aquí','warn','—','Ayer 11:02','No tocar']];
+const V={
+proj:()=>`<h1>Elegir proyectos</h1><p class="mut">Carpetas de este equipo que se sincronizan. Ningún archivo cambia hasta que confirmes el paso 3.</p>
+<div class="row" style="margin:14px 0"><input type="text" placeholder="Buscar..." aria-label="Buscar" style="max-width:220px"><button>Añadir carpeta</button><button>Comparar todos</button></div>
+${projects.map((p,i)=>`<div class="card proj"><div class="row"><div class="ic" style="background:${p[1]}">${p[0]}</div><div class="sp"><b style="font-size:16px">${p[2]}</b><div class="mut">${p[3]}</div><div class="row" style="margin-top:6px"><div class="bar" style="width:130px"><i style="width:${p[6]}%"></i></div><span class="mut ${p[5]}">${p[4]}</span></div></div><button data-go="diff">Ver diferencias</button><input type="checkbox" ${i<2?'checked':''} aria-label="Incluir ${p[2]}"></div>
+<button class="strip" data-open="${i}" aria-expanded="${open===i}">${open===i?'Ocultar detalle':'Ver detalle'}</button>${open===i?`<div class="more"><b>Recomendación:</b> ${p[7]}<p class="mut">Se excluyen: node_modules, bin, obj, vendor, .env y claves.</p><button>Editar exclusiones</button></div>`:''}</div>`).join('')}`,
+diff:()=>`<h1>Revisar diferencias</h1><p class="mut">Proyecto web · este equipo frente a ${dest[net][0]} · última sincronización común: ayer 11:05</p>
+<div class="card rec"><h2>Recomendación: subir lo de este equipo y revisar 2 conflictos</h2>
+<table><tr><th>Indicio</th><th>Este equipo</th><th>Remoto</th></tr>
+<tr><td>CHANGELOG.md</td><td class="ok">0.8.1</td><td>0.8.0</td></tr><tr><td>PROGRESS.md</td><td>31/12 · «facturas listas»</td><td>31/12 · «revisar cliente»</td></tr><tr><td>TODO.md</td><td>4 abiertas, 9 hechas</td><td>6 abiertas, 7 hechas</td></tr></table>
+<p><span class="pill warn">Confianza media</span> <span class="mut">Los dos equipos anotaron avances distintos: no conviene sustituir una carpeta por la otra.</span></p><button id="apply">Aplicar recomendación</button> <button>Comparar los .md</button></div>
+<div class="card scr"><table><tr><th>Archivo</th><th>Estado</th><th>Aquí</th><th>Remoto</th><th>Acción</th></tr>
+${files.map(f=>`<tr><td>${f[0]}</td><td><span class="pill ${f[2]}">${f[1]}</span></td><td class="mut">${f[3]}</td><td class="mut">${f[4]}</td><td><select aria-label="Acción para ${f[0]}">${acts.map(a=>`<option ${a===f[5]?'selected':''}>${a}</option>`).join('')}</select></td></tr>`).join('')}</table><p class="mut">Se muestran 5 de 12.</p></div>`,
+sync:()=>`<h1>Sincronizar</h1><p class="mut">Último repaso antes de tocar nada.</p>
+<div class="card"><h2>Proyecto web ↔ ${dest[net][0]}</h2><table><tr><td>Subir</td><td>8 archivos · 1,2 MB</td></tr><tr><td>Bajar</td><td>1 archivo · 14 KB</td></tr><tr><td>Conservar ambos</td><td class="warn">2 conflictos: la otra versión se guarda al lado</td></tr><tr><td>No tocar</td><td>1 archivo</td></tr></table>
+<p class="mut">Antes de sustituir un archivo se guarda la versión anterior.</p><button class="primary" id="run">Sincronizar ahora</button></div><div class="card" id="prog" hidden><h2 id="pt">Sincronizando…</h2><div class="bar"><i id="pb" style="width:0"></i></div></div>`,
+dest:()=>`<h1>Destinos</h1><p class="mut">Se prueba primero la prioridad 1; si no responde, la 2.</p>
+<div class="card"><div class="row"><h2>1 · Red local</h2><span class="sp"></span><button>Bajar prioridad</button></div><div class="f"><span>Carpeta de red</span><input type="text" aria-label="Carpeta de red" value="\\\\servidor\\proyectos"><span>Acceso</span><select aria-label="Acceso"><option>Sesión de Windows</option><option>Otro usuario</option></select></div><p><button>Probar conexión</button></p></div>
+<div class="card"><div class="row"><h2>2 · SFTP remoto</h2><span class="sp"></span><button>Subir prioridad</button></div><div class="f"><span>Servidor</span><input type="text" aria-label="Servidor" value="sftp.ejemplo.com"><span>Puerto</span><input type="text" aria-label="Puerto" value="22"><span>Usuario</span><input type="text" aria-label="Usuario" value="usuario"><span>Carpeta</span><input type="text" aria-label="Carpeta" value="/proyectos"><span>Contraseña</span><input type="password" aria-label="Contraseña" placeholder="No guardada"></div>
+<div class="opt"><input type="radio" name="p" id="p1"><label for="p1">Guardar cifrada en Windows (solo tu usuario, en este equipo)</label></div><div class="opt"><input type="radio" name="p" id="p2" checked><label for="p2">Pedirla en cada sesión y guardar el resto</label></div><button>Probar conexión</button> <span class="mut">La primera vez pide confirmar la huella del servidor.</span></div>`,
+hist:()=>`<h1>Historial y versiones</h1><p class="mut">Cada sincronización se puede deshacer mientras se conserven sus versiones.</p><div class="card scr"><table><tr><th>Cuándo</th><th>Proyecto</th><th>Equipo</th><th>Vía</th><th>Cambios</th><th></th></tr><tr><td>Ayer 11:05</td><td>Proyecto web</td><td>Sobremesa</td><td>Red local</td><td>6 subidos</td><td><button>Restaurar…</button></td></tr><tr><td>29/12 20:31</td><td>Herramienta</td><td>Portátil</td><td>SFTP</td><td>3 bajados</td><td><button>Restaurar…</button></td></tr></table></div>`};
+function draw(){
+ const d=dest[net];
+ $('#conn').innerHTML=`<div class="mut">Destino activo</div><b>${d[0]}</b><div class="mut" style="overflow-wrap:anywhere">${d[1]}</div><div class="mut ${net==='casa'?'ok':'warn'}">${d[2]}</div>`;
+ $('#nav').innerHTML=nav.map(n=>`<button data-go="${n[0]}" ${n[0]===view?'aria-current="page"':''}><span class="c ${n[3]?'':'i'}">${n[1]}</span><span>${n[2]} <b>${n[3]}</b></span></button>`).join('');
+ $('#main').innerHTML='<div class="note">Boceto navegable con datos de ejemplo: no se conecta a nada ni toca archivos.</div>'+V[view]();
+ const nx={proj:['Ver diferencias','diff'],diff:['Revisar y sincronizar','sync']}[view];
+ $('#right').innerHTML=`<div class="card"><h2>Conexión</h2><label class="mut" for="net">Simular dónde está el equipo</label><select id="net"><option value="casa">En la red local</option><option value="fuera">Fuera, por SFTP</option></select></div>
+ <div class="card"><h2>Opciones</h2>${[['Guardar versión anterior',1],['Avisar si hay conflictos',1],['Comparar al abrir el programa',0],['Propagar borrados',0]].map((o,i)=>`<div class="opt"><input type="checkbox" id="o${i}" ${o[1]?'checked':''}><label for="o${i}">${o[0]}</label></div>`).join('')}${nx?`<button class="primary" data-go="${nx[1]}">${nx[0]} →</button>`:''}</div>
+ <div class="card"><h2>Otros equipos</h2><div>Sobremesa <span class="mut">ayer 11:05</span></div><div>Portátil <span class="mut">29/12 20:31</span></div></div>`;
+ $('#net').value=net;
+}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.go){view=b.dataset.go;draw();$('#main').scrollTop=0}
+ else if(b.dataset.open){open=open===+b.dataset.open?-1:+b.dataset.open;draw()}
+ else if(b.id==='theme'){const r=document.documentElement;r.dataset.theme=r.dataset.theme==='dark'?'light':'dark'}
+ else if(b.id==='apply'){b.textContent='Recomendación aplicada a la tabla';document.querySelectorAll('td select').forEach((s,i)=>s.value=files[i][5])}
+ else if(b.id==='run'){b.disabled=true;$('#prog').hidden=false;let p=0;const t=setInterval(()=>{p+=10;if(!$('#pb'))return clearInterval(t);$('#pb').style.width=p+'%';if(p>=100){clearInterval(t);$('#pt').textContent='Terminado (simulación)'}},150)}});
+document.addEventListener('change',e=>{if(e.target.id==='net'){net=e.target.value;draw()}});
+if(V[location.hash.slice(1)])view=location.hash.slice(1);
+draw();
+</script>
+</body>
+</html>

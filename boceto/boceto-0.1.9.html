@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Copia inteligente · prototipo 0.1.9</title>
+<link rel="icon" href="logo/logo.png">
+<style>
+:root{--bg:#202020;--side:#2c2c2c;--card:#2b2b2b;--ctl:#343434;--line:#151515;--tx:#fff;--tx2:#c2c2c2;--ac:#4cc2ff;--onac:#00202e;--sel:#344d5a;
+--azul:#22344a;--azul2:#1f5288;--mor:#372a45;--mor2:#68418c;--amb:#40321d;--amb2:#7d5713;--ver:#20382a;--ver2:#22703e;--roj:#452627;--roj2:#8c3135}
+[data-theme=light]{--bg:#f6f6f6;--side:#ececec;--card:#fff;--ctl:#fbfbfb;--line:#c9c9c9;--tx:#1b1b1b;--tx2:#555;--ac:#0067c0;--onac:#fff;--sel:#d3e4f1;
+--azul:#edf4fc;--azul2:#8fb6df;--mor:#f6f0fb;--mor2:#bd9cda;--amb:#fdf6e8;--amb2:#d9ae63;--ver:#eef8f1;--ver2:#8cc7a0;--roj:#fdf0f0;--roj2:#dd9c9e}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.4 "Segoe UI Variable Text","Segoe UI",sans-serif;height:100vh;display:grid;grid-template-columns:250px minmax(0,1fr)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:var(--ctl);border:1.5px solid var(--line);border-radius:6px;padding:7px 14px}
+button:hover:not(:disabled){filter:brightness(1.12)}[data-theme=light] button:hover:not(:disabled){filter:brightness(.96)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:2px solid var(--tx);outline-offset:2px}
+input[type=text],input[type=datetime-local],select,textarea{background:var(--ctl);border:1.5px solid var(--line);border-radius:6px;padding:7px 10px}
+[data-theme=dark] input{color-scheme:dark}
+.pri{background:var(--ac);color:var(--onac);border-color:transparent}
+.mut{color:var(--tx2);font-size:12px}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.sp{flex:1}
+aside{background:var(--side);padding:14px 12px;display:flex;flex-direction:column;overflow:auto}
+aside .logo{width:36px}
+aside .act{background:var(--ctl);border-radius:8px;padding:12px 14px;margin:12px 0 14px}
+nav button{display:flex;width:100%;border:0;background:none;padding:10px 12px;margin:1px 0;border-radius:4px;text-align:left}
+nav button[aria-current]{background:var(--sel);font-weight:600}
+nav .new{margin-left:auto;font-size:11px;font-weight:400;color:var(--tx2)}
+main{overflow:auto;padding:22px 30px 0 26px;display:flex;flex-direction:column}
+main>.in{max-width:1000px;width:100%;flex:1}
+h1{font-size:26px;margin:0 0 2px;font-weight:600}h2{font-size:16px;margin:0 0 2px;font-weight:600}
+.demo{font-size:12px;color:var(--tx2);margin-bottom:12px}.demo button{font-size:12px;padding:2px 8px}
+.box{border:1.5px solid var(--line);background:var(--card);border-radius:7px;padding:14px 16px;margin:0 0 12px}
+.azul{background:var(--azul);border-color:var(--azul2)}.mor{background:var(--mor);border-color:var(--mor2)}.amb{background:var(--amb);border-color:var(--amb2)}.ver{background:var(--ver);border-color:var(--ver2)}.roj{background:var(--roj);border-color:var(--roj2)}
+fieldset{border:1.5px solid var(--line);background:var(--card);border-radius:7px;padding:14px 16px;margin:0 0 12px;min-width:0}
+legend{float:left;width:100%;padding:0;font-size:16px;font-weight:600}legend+*{clear:both}
+.ops{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:10px}
+.op{position:relative;display:block;border:1.5px solid var(--line);background:var(--ctl);border-radius:6px;padding:10px 12px;cursor:pointer}
+.op input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.op b{display:block;font-weight:600}.op .mut{display:block}
+.op:has(:checked){background:var(--azul);border-color:var(--ac)}.op:has(:checked) b::before{content:"✓ "}
+.op:has(:focus-visible){outline:2px solid var(--tx);outline-offset:2px}
+.op:has(:disabled){opacity:.5}
+.sub{margin-top:12px;padding-top:12px;border-top:1px solid #8884}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--azul2);background:var(--azul);border-radius:6px;padding:4px 6px 4px 10px}
+.chip button{border:0;background:none;padding:1px 7px}
+ol{list-style:none;margin:8px 0 0;padding:0}ol li{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);background:var(--ctl);border-radius:6px;padding:5px 6px 5px 12px;margin-bottom:5px;max-width:460px}
+pre{font:12px/1.6 Consolas,monospace;margin:10px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}pre mark{background:var(--ver);color:inherit;outline:1px solid var(--ver2)}
+summary{cursor:pointer}
+.pie{position:sticky;bottom:0;background:var(--bg);padding:12px 0 16px;border-top:1px solid #8884;margin-top:4px}
+.num{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}.num .op{min-width:58px;text-align:center;padding:8px 12px}.num .op.auto{text-align:left;min-width:210px}
+.tag{display:inline-block;border:1.5px solid var(--line);border-radius:5px;padding:2px 8px;font-size:12px;white-space:nowrap}
+.fil{display:flex;gap:6px;margin:0 0 10px;flex-wrap:wrap}.fil button[aria-pressed=true]{border-color:var(--tx)}
+.dia{margin:14px 0 6px;font-weight:600}
+.cop{padding:0;overflow:hidden}.cop>button{display:grid;grid-template-columns:54px minmax(0,1fr) auto 16px;gap:12px;align-items:center;width:100%;background:none;border:0;border-radius:0;text-align:left;padding:11px 16px}
+.cop>button:focus-visible{outline-offset:-3px}
+.det{padding:2px 16px 14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px}.det .box{margin:0;display:flex;flex-direction:column}
+.det ul{margin:8px 0;padding-left:18px;font-size:12px;flex:1}
+.tot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 18px;margin-top:12px}.tot b{display:block;overflow-wrap:anywhere;font-weight:600}
+dialog{background:var(--bg);color:var(--tx);border:1.5px solid var(--line);border-radius:8px;padding:22px;width:480px;max-width:92vw}dialog::backdrop{background:#0009}
+@media(max-width:760px){body{grid-template-columns:1fr;height:auto}.tot{grid-template-columns:1fr}}
+.ic{width:44px;height:44px;border-radius:8px;display:grid;place-items:center;font-weight:700;color:#fff;flex:none}
+.pro{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 14px;margin-bottom:8px}
+.pro .mut{overflow-wrap:anywhere}.bar{height:5px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:7px;max-width:420px}.bar i{display:block;height:100%;background:var(--ac);transition:width .15s}
+.aviso{display:inline-block;border:1.5px solid var(--line);border-radius:5px;padding:2px 8px;margin-top:5px;font-size:13px}
+.dos{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:14px}.dos .box{margin:0}
+.dos select,.dos input{width:100%;margin-top:4px}.dos label{display:block;margin-top:10px;font-size:12px;color:var(--tx2)}
+.term{background:#101010;color:#e6e6e6;border:1.5px solid #000;border-radius:7px;font:13px/1.5 Consolas,monospace;padding:12px 14px}
+.term #sal{height:330px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}.term .p{color:#7cc7ff}.term .v{color:#7ddc9a}.term .a{color:#ffc46b}.term .r{color:#ff9a90}.term .g{color:#9a9a9a}
+.term form{display:flex;gap:8px;margin-top:8px}.term input{flex:1;background:none;border:0;color:inherit;font:inherit;padding:2px;outline:none;border-bottom:1px solid #555}.term input:focus{border-color:#7cc7ff}
+.man{max-height:460px;overflow:auto;margin:0}
+.ej button{font:12px Consolas,monospace;padding:5px 9px}
+/* 0.1.7 */
+[data-theme=dark]{color-scheme:dark}
+main>.in{max-width:1180px}main{padding-right:26px}
+.ic img{width:100%;height:100%;object-fit:contain}.ic.im{background:none}.ic.s{width:30px;height:30px;border-radius:6px;font-size:12px}
+.nu{display:inline-grid;place-items:center;width:20px;height:20px;border:1.5px solid;border-radius:5px;font-size:11px;font-weight:700;flex:none}
+.p1{background:var(--ver);border-color:var(--ver2)}.p2{background:var(--amb);border-color:var(--amb2)}
+.her{display:grid;grid-template-columns:1fr 1fr;gap:6px;border-top:1px solid #8884;padding-top:12px}.her button{padding:6px 4px;font-size:12.5px}.her .mut{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center}.her .mut button{border:0;background:none;text-decoration:underline;padding:2px 4px;font-size:12px}
+.card{padding:0}.fila{display:grid;grid-template-columns:44px minmax(150px,1.25fr) minmax(250px,1.3fr) minmax(150px,1fr) 218px;gap:16px;align-items:center;padding:12px 16px}
+.fila>div{min-width:0}.fila .mut,.fila b{overflow-wrap:anywhere}.fila .bt{display:flex;gap:6px;justify-content:flex-end}
+.nom{font-size:15px;font-weight:600;display:block}
+.flu{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}.flu div{border:1.5px solid var(--line);border-radius:6px;text-align:center;padding:5px 4px;font-size:12px}.flu b{display:block;font-size:17px;line-height:1.2}.flu .cero{opacity:.45}
+.uno{border:1.5px solid var(--line);border-radius:6px;padding:8px 12px}.uno b{font-weight:600;display:block}
+.mas{border-top:1px solid #8884;padding:12px 16px 14px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.mas h3{font-size:12px;margin:0 0 6px;color:var(--tx2);font-weight:600}.mas p{margin:0 0 5px}.mas .pies{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap}
+.bar{max-width:none}.lar{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.man{max-height:none}
+.gru{font-size:16px;font-weight:600;margin:20px 0 8px}.gru .mut{font-weight:400;margin-left:8px}
+.bus{display:grid;grid-template-columns:44px minmax(0,1fr) 250px 112px;gap:14px;align-items:center;padding:10px 14px;margin-bottom:8px}.bus input{width:18px;height:18px;margin:0 auto}
+.bus.ya{border-left:5px solid var(--ac)}.bus.no{border-style:dashed;background:none}
+.est{border:1.5px solid var(--line);border-radius:6px;padding:6px 12px}.est b{display:block;font-weight:600}.c2{min-width:0;overflow-wrap:anywhere}.c2 .mut{display:block}
+.ok{font-size:12px;font-weight:600;color:var(--tx);border:1.5px solid var(--ac);border-radius:5px;padding:1px 7px;margin-left:8px;white-space:nowrap}
+table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:8px 10px;border-bottom:1px solid #8884;vertical-align:top}th{font-size:12px;color:var(--tx2);font-weight:600}td.n,th.n{text-align:right;white-space:nowrap}
+#dlg.gr{width:820px}#dlg .cu{max-height:62vh;overflow:auto;margin:10px 0 14px}
+.man code,.man pre{font-family:Consolas,monospace}.man pre{background:var(--ctl);border:1.5px solid var(--line);border-radius:6px;padding:10px 12px}.man h2{margin-top:18px}
+@media(max-width:1180px){.fila{grid-template-columns:44px minmax(0,1fr) 218px}.fila>.dd,.fila>.ul{grid-column:2/-1}.fila>.bt{grid-column:3;grid-row:1}}
+/* 0.1.8 */
+#dlg.gr{width:780px}
+.que{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.que .op{padding:14px 16px}.que .op b.t{font-size:16px}
+.que .op b{display:inline}#dlg .cu{padding:4px;margin-left:-4px;margin-right:-4px}
+.que p{margin:6px 0 0;font-size:13px}.que p span{color:var(--tx2)}
+.op:has(:checked) b:not(.t)::before{content:"✓ "}.que .op b:not(.t)::before{content:none!important}
+.sug{font-size:12px;border:1.5px solid var(--ac);border-radius:5px;padding:1px 7px;margin-left:8px;font-weight:400}
+.exp{display:flex;flex-direction:column;gap:6px;margin-top:10px}.exp label{display:grid;grid-template-columns:20px 24px minmax(0,1fr);gap:10px;align-items:center;border:1.5px solid var(--line);background:var(--ctl);border-radius:6px;padding:9px 12px;cursor:pointer}.exp input{width:16px;height:16px;margin:0}
+.car{width:24px;height:18px;border-radius:3px;background:#e5b243;border-top:4px solid #c8922a}
+.difs td{vertical-align:middle}.sel select{min-width:260px}
+.fila{grid-template-columns:44px minmax(150px,1.3fr) minmax(200px,1.1fr) 218px}
+.term{white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0 0}
+@media(max-width:760px){.que{grid-template-columns:1fr}}
+@media(max-width:1180px){.fila{grid-template-columns:44px minmax(0,1fr) 218px}}
+/* 0.1.9 */
+main>.in{max-width:1120px;display:flex;flex-direction:column}
+.dec{padding:4px 16px}.dec .ln{display:grid;grid-template-columns:minmax(190px,250px) minmax(0,1fr);gap:12px;align-items:center;padding:9px 0}
+.dec .ln+.ln{border-top:1px solid #8884}.dec .ln button{padding:5px 11px}.dec button[aria-pressed=true]{border-color:var(--ac);background:var(--azul);font-weight:600}
+.herr{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 8px;min-height:36px}.herr input[type=text]{width:250px}
+input[type=checkbox]{width:18px;height:18px;margin:0;accent-color:var(--ac);flex:none}
+.cab,.fi{display:grid;grid-template-columns:30px minmax(0,1fr) 210px minmax(0,1fr);gap:6px;align-items:stretch}
+.cab{align-items:center;margin:0 14px 6px 0;font-weight:600}.cab .mut{text-align:center;font-weight:400}
+.lis{flex:1;min-height:240px;overflow:auto;padding-right:8px}
+.fi{margin-bottom:5px;border-radius:7px}.fi>label{display:grid;place-items:center start;cursor:pointer;padding-left:3px}
+.fi .ce{border:1.5px solid var(--line);background:var(--card);border-radius:7px;padding:4px 12px;min-width:0;height:46px}
+.fi .ce b{display:block;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fi button.ce{text-align:center;padding:3px 6px}.fi button.ce b{font-weight:600}.fi button.ce span{font-size:12px}
+.fi.sel .ce{outline:1.5px solid var(--ac)}
+.ce.azul{background:var(--azul);border-color:var(--azul2)}.ce.mor{background:var(--mor);border-color:var(--mor2)}.ce.amb{background:var(--amb);border-color:var(--amb2)}.ce.ver{background:var(--ver);border-color:var(--ver2)}.ce.roj{background:var(--roj);border-color:var(--roj2)}
+.menu{position:fixed;z-index:5;background:var(--card);border:1.5px solid var(--line);border-radius:7px;padding:5px;box-shadow:0 6px 20px #0006}.menu button{display:block;width:100%;text-align:left;border:0;background:none}.menu button:hover,.menu button:focus{background:var(--sel)}
+main{height:100vh;overflow:hidden}
+</style>
+</head>
+<body>
+<aside>
+  <div class="row" style="flex-wrap:nowrap"><img class="logo" src="logo/logo.png" alt=""><div><b>Copia inteligente</b><div class="mut">prototipo 0.1.9</div></div></div>
+  <div class="act"><b>Proyecto web</b><div class="mut">NAS de casa</div></div>
+  <nav aria-label="Secciones"><button id="n0" aria-current="page">Diferencias <span class="new">nuevo</span></button><button id="n1">Línea de comandos <span class="new">nuevo</span></button></nav>
+  <div class="sp"></div><button id="tema">Claro / oscuro</button>
+</aside>
+<main><div class="in" id="dif">
+  <h1>Revisar diferencias</h1><div class="mut" style="margin-bottom:12px">Proyecto web · datos inventados, no se copia nada</div>
+  <section class="box dec" id="dec" aria-label="Decidir en bloque"></section>
+  <div class="fil" id="fil" role="group" aria-label="Filtrar por situación" style="margin-bottom:8px"></div>
+  <div class="herr"><input type="text" id="bus" placeholder="Carpeta o nombre…" aria-label="Filtrar por carpeta o nombre"><span id="cuantos" class="mut" role="status"></span><span class="sp"></span><button id="quitar">Quitar selección</button><button id="des">Deshacer</button></div>
+  <div class="cab"><input type="checkbox" id="todas" aria-label="Marcar todas las líneas que se ven"><span>Este equipo</span><span class="mut">Situación y acción</span><span>Remoto</span></div>
+  <div class="lis" id="lis"></div>
+  <div class="pie row" style="position:static"><span class="mut" id="res" role="status"></span><span class="sp"></span><button class="pri" id="ir">Sincronizar…</button></div>
+</div>
+<div class="in" id="cli" hidden style="overflow:auto">
+  <h1>Línea de comandos</h1><p>Lo mismo desde <code>copia.exe</code>. Sin estas opciones, todo sigue como ahora.</p>
+  <div class="box"><pre style="margin:0" id="ayuda"></pre></div>
+  <p class="mut">Con <code>--todos</code> siguen sin admitirse: los borrados y conflictos se deciden proyecto a proyecto.</p>
+</div></main>
+<div class="menu" id="menu" role="menu" hidden></div>
+<dialog id="dlg" aria-labelledby="dt"></dialog>
+<script>
+const $=i=>document.getElementById(i), N=(n,a,b)=>n.toLocaleString('es')+' '+(n==1?a:b);
+// Tres grupos. La decisión dice qué se quiere, no hacia dónde va la flecha.
+const G={
+ bor:{n:['borrado en un lado','borrados en un lado'],ops:{propagar:'Borrar también en el otro lado',recuperar:'Recuperar',nada:'No tocar'}},
+ con:{n:['conflicto','conflictos'],ops:{aqui:'Queda el de este equipo',remoto:'Queda el del remoto',reciente:'Queda el más reciente',ambos:'Conservar ambos',nada:'No tocar'}},
+ cam:{n:['archivo por copiar','archivos por copiar'],ops:{copiar:'Copiar',nada:'No tocar'}}};
+let F=[];
+const add=(c,r,a,b)=>F.push({id:F.length,c,r,a,b,g:c[0]=='b'?'bor':c=='con'?'con':c=='igual'?null:'cam',d:c[0]=='b'?'nada':c=='con'?'ambos':'copiar'});
+const h=(d,i)=>`${d}/12 ${10+i%9}:${String(i*7%60).padStart(2,'0')}`;
+for(let i=1;i<=12;i++)add('bA',`web\\antiguo\\pagina${String(i).padStart(2,'0')}.html`,0,h(20,i));
+for(let i=1;i<=6;i++)add('bR',`docs\\borradores\\nota${i}.md`,h(21,i),0);
+for(let i=1;i<=9;i++)add('con',`src\\${i<6?'pedidos':'clientes'}\\modulo${i}.cs`,h(i%2?30:28,i),h(29,i));
+for(let i=1;i<=7;i++)add('nA',`src\\informes\\informe${i}.cs`,h(30,i),h(25,i));
+for(let i=1;i<=4;i++)add('nR',`web\\estilos\\tema${i}.css`,h(24,i),h(30,i));
+for(let i=1;i<=3;i++)add('sA',`pruebas\\caso${i}.cs`,h(31,i),0);
+for(let i=1;i<=24;i++)add('igual',`src\\comun\\base${String(i).padStart(2,'0')}.cs`,h(12,i),h(12,i));
+const S={bA:['Borrado aquí','amb'],bR:['Borrado en remoto','amb'],con:['Cambiado en los dos','roj'],nA:['Más reciente aquí','azul'],nR:['Más reciente en remoto','mor'],sA:['Solo en este equipo','azul'],igual:['=  Igual','ver']};
+const FIL=[['Todo',''],['Igual','ver',f=>f.c=='igual'],['Más reciente aquí','azul',f=>f.c=='nA'||f.c=='sA'],['Más reciente en remoto','mor',f=>f.c=='nR'],['Conflicto','roj',f=>f.g=='con'],['Borrado','amb',f=>f.g=='bor']];
+let fil=0,sel=new Set,ancla=null,hist=[];
+const nuevoAqui=f=>f.a>f.b;
+function texto(f){
+ if(!f.g)return'Nada que hacer'; if(f.d=='nada')return'No tocar';
+ if(f.g=='bor')return f.d=='propagar'?(f.c=='bA'?'Borrar en remoto':'Borrar aquí'):(f.c=='bA'?'Recuperar  ←':'Recuperar  →');
+ if(f.g=='cam')return f.c=='nR'?'←  Traer':'Llevar  →';
+ return f.d=='ambos'?'Conservar ambos':(f.d=='aqui'||f.d=='reciente'&&nuevoAqui(f))?'Llevar  →':'←  Traer';
+}
+const vis=()=>{const t=$('bus').value.trim().toLowerCase();return F.filter(f=>(!FIL[fil][2]||FIL[fil][2](f))&&(!t||f.r.toLowerCase().includes(t)))};
+// Con líneas marcadas se decide sobre ellas; si no, sobre todo lo que se ve.
+const alcance=()=>sel.size?F.filter(f=>sel.has(f.id)):vis();
+function poner(fs,d){hist.push(fs.map(f=>[f,f.d]));fs.forEach(f=>f.d=d);pintar()}
+function pintar(){
+ const v=vis(),al=alcance();
+ const act=document.activeElement,clave=act&&act.dataset?act.dataset.k:null;
+ let t='';
+ for(const g in G){const fs=al.filter(f=>f.g==g);if(!fs.length)continue;const ds=new Set(fs.map(f=>f.d));
+  t+=`<div class="ln"><b>${N(fs.length,...G[g].n)}</b><div class="row">${Object.entries(G[g].ops).map(([d,x])=>`<button data-k="${g}-${d}" data-g="${g}" data-d="${d}" aria-pressed="${ds.size==1&&ds.has(d)}">${x}</button>`).join('')}${ds.size>1?'<span class="mut">decisiones distintas</span>':''}</div></div>`}
+ $('dec').innerHTML=`<div class="mut" style="padding:8px 0 2px">${sel.size?`Decidir para ${sel.size==1?'la línea marcada':'las '+sel.size+' líneas marcadas'}`:'Decidir para todo lo que se ve en la lista'}</div>`+(t||'<div class="ln">Nada que decidir aquí.</div>');
+ $('fil').innerHTML=FIL.map((x,i)=>`<button class="${x[1]}" data-k="f${i}" data-i="${i}" aria-pressed="${i==fil}">${x[0]}  ${x[2]?F.filter(x[2]).length:F.length}</button>`).join('');
+ const nv=v.filter(f=>sel.has(f.id)).length;
+ $('todas').checked=v.length>0&&nv==v.length;$('todas').indeterminate=nv>0&&nv<v.length;
+ const fuera=sel.size-nv;
+ $('cuantos').textContent=(sel.size?N(sel.size,'marcada','marcadas')+(fuera?` (${fuera} fuera de la vista)`:'')+' de ':'')+N(v.length,'línea','líneas');
+ $('quitar').disabled=!sel.size;$('des').disabled=!hist.length;
+ const y=$('lis').scrollTop;
+ $('lis').innerHTML=v.map(f=>{const[s,c]=S[f.c],x=f.g?'':'disabled';return`<div class="fi ${sel.has(f.id)?'sel':''}"><label><input type="checkbox" data-k="m${f.id}" data-m="${f.id}" ${sel.has(f.id)?'checked':''} ${x} aria-label="Marcar ${f.r}"></label>
+ <div class="ce ${'nR'==f.c||'bR'==f.c?'':c}"><b title="${f.r}">${f.a?f.r:'—'}</b><span class="mut">${f.a||'Se borró en este equipo'}</span></div>
+ <button class="ce ${c}" data-k="a${f.id}" data-a="${f.id}" ${x}><b>${s}</b><span>${texto(f)}</span></button>
+ <div class="ce ${'nA sA bA'.includes(f.c)?'':c}"><b title="${f.r}">${f.b?f.r:f.c=='bR'||f.c=='sA'?'—':f.r}</b><span class="mut">${f.b||(f.c=='bR'?'Se borró en remoto':'No existe')}</span></div></div>`}).join('')||'<p class="mut">Ningún archivo coincide.</p>';
+ $('lis').scrollTop=y;
+ const q=F.filter(f=>f.g&&f.d=='nada'),br=F.filter(f=>f.d=='propagar').length;
+ $('res').textContent=[N(F.filter(f=>f.g&&f.d!='nada'&&f.d!='propagar').length,'archivo se copia','archivos se copian'),br?N(br,'se borra','se borran'):'',q.length?N(q.length,'sin tocar','sin tocar'):''].filter(Boolean).join(' · ');
+ if(clave)document.querySelector(`[data-k="${clave}"]`)?.focus({preventScroll:true});
+}
+$('dec').onclick=e=>{const b=e.target.closest('button');if(b)poner(alcance().filter(f=>f.g==b.dataset.g),b.dataset.d)};
+$('fil').onclick=e=>{const b=e.target.closest('button');if(b){fil=+b.dataset.i;sel.clear();ancla=null;pintar()}};
+$('bus').oninput=()=>{sel.clear();ancla=null;pintar()};
+$('quitar').onclick=()=>{sel.clear();pintar()};
+$('des').onclick=()=>{hist.pop().forEach(([f,d])=>f.d=d);pintar()};
+$('todas').onchange=e=>{vis().filter(f=>f.g).forEach(f=>e.target.checked?sel.add(f.id):sel.delete(f.id));pintar()};
+$('lis').onclick=e=>{
+ const m=e.target.closest('[data-m]'),a=e.target.closest('[data-a]');
+ if(m){const id=+m.dataset.m,v=vis().filter(f=>f.g).map(f=>f.id);let r=[id];
+  if(e.shiftKey&&v.includes(ancla)){const[i,j]=[v.indexOf(ancla),v.indexOf(id)].sort((x,y)=>x-y);r=v.slice(i,j+1)}
+  r.forEach(x=>m.checked?sel.add(x):sel.delete(x));ancla=id;pintar()}
+ if(a){const f=F[+a.dataset.a],p=a.getBoundingClientRect(),M=$('menu');
+  M.innerHTML=Object.entries(G[f.g].ops).map(([d,x])=>`<button role="menuitem" data-d="${d}">${x}</button>`).join('');
+  M.hidden=false;M.style.left=p.left+'px';M.style.top=Math.min(p.bottom+2,innerHeight-M.offsetHeight-8)+'px';M.firstChild.focus();
+  M.onclick=x=>{const b=x.target.closest('button');if(b){M.hidden=true;poner([f],b.dataset.d)}};e.stopPropagation()}
+};
+document.addEventListener('click',e=>{if(!$('menu').contains(e.target))$('menu').hidden=true});
+document.addEventListener('keydown',e=>{if(e.key=='Escape')$('menu').hidden=true});
+$('ir').onclick=()=>{
+ const P=F.filter(f=>f.d=='propagar'),li=(t,fs)=>fs.length?`<b>${t}: ${fs.length}</b><ul class="mut" style="max-height:110px;overflow:auto;margin:4px 0 12px">${fs.map(f=>`<li>${f.r}</li>`).join('')}</ul>`:'';
+ const g=F.filter(f=>f.g=='con'&&f.d!='ambos'&&f.d!='nada');
+ $('dlg').innerHTML=`<h2 id="dt">${P.length?'¿Borrar y sincronizar?':'¿Sincronizar?'}</h2><p>${$('res').textContent}.</p>${li('Se borran en el remoto',P.filter(f=>f.c=='bA'))}${li('Se borran en este equipo',P.filter(f=>f.c=='bR'))}${li('Conflictos en los que se sustituye una versión',g)}${P.length||g.length?'<p>Lo borrado y lo sustituido se guarda 7 días.</p>':''}<div class="row"><span class="sp"></span><button onclick="dlg.close()">Cancelar</button><button class="pri" onclick="dlg.close()">${P.length?'Borrar y continuar':'Continuar'}</button></div>`;
+ $('dlg').showModal()};
+const ver=n=>{$('dif').hidden=n==1;$('cli').hidden=n==0;[0,1].forEach(i=>i==n?$('n'+i).setAttribute('aria-current','page'):$('n'+i).removeAttribute('aria-current'))};
+$('n0').onclick=()=>ver(0);$('n1').onclick=()=>ver(1);
+$('tema').onclick=()=>{const d=document.documentElement;d.dataset.theme=d.dataset.theme=='dark'?'light':'dark'};
+$('ayuda').textContent=`Ya existen
+  --borrar                 borra también en el otro lado
+  --conflictos <valor>     saltar, ambos, destino o equipo
+
+Nuevas
+  --recuperar              vuelve a copiar lo que se borró en un lado
+  --conflictos reciente    queda la versión con la fecha más nueva
+  --en <carpeta>           aplica --borrar, --recuperar y --conflictos solo a esa carpeta
+
+Ejemplos
+  copia sincronizar --borrar --en web\\antiguo --simular
+  copia sincronizar --recuperar --en docs\\borradores
+  copia sincronizar --conflictos reciente`;
+pintar();
+// ?paso=n abre un estado concreto, para las capturas.
+const paso=+new URLSearchParams(location.search).get('paso');
+const pul=q=>document.querySelector(q).click();
+if(paso==2){pul('#fil [data-i="5"]');pul('[data-k=bor-propagar]')}
+if(paso==3){pul('[data-m="18"]');pul('[data-m="19"]');pul('[data-m="2"]');pul('[data-k=con-reciente]');$('tema').click()}
+if(paso==4){pul('#fil [data-i="5"]');$('bus').value='antiguo';$('bus').oninput();pul('[data-k=bor-propagar]');$('bus').value='borradores';$('bus').oninput();pul('[data-k=bor-recuperar]');pul('#ir')}
+if(paso==5)ver(1);
+if(paso==6){let r=[];const ok=(n,c)=>r.push((c?'BIEN ':'MAL ')+n);
+ pul('[data-k=bor-propagar]');ok('18 borrados propagados',F.filter(f=>f.d=='propagar').length==18);ok('conflictos intactos',F.filter(f=>f.g=='con').every(f=>f.d=='ambos'));
+ pul('#des');ok('deshacer',F.filter(f=>f.g=='bor').every(f=>f.d=='nada'));
+ pul('[data-m="0"]');document.querySelector('[data-m="4"]').dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,shiftKey:true}));ok('rango de 5 con Mayus',sel.size==5);
+ pul('[data-k=bor-recuperar]');ok('solo las marcadas',F.filter(f=>f.d=='recuperar').length==5);
+ pul('#quitar');pul('#todas');ok('marcar todas salta los iguales',sel.size==41);
+ pul('[data-k=con-reciente]');ok('mas reciente por archivo',new Set(F.filter(f=>f.g=='con').map(texto)).size==2);
+ document.body.innerHTML='<pre id="pr">'+r.join('\n')+'</pre>'}
+</script>
+</body>
+</html>

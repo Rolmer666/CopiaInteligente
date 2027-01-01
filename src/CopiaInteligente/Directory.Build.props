@@ -1,0 +1,8 @@
+<Project>
+  <!-- Intermedios y compilado fuera de OneDrive. Variante separa las compilaciones que se comparan. -->
+  <PropertyGroup>
+    <Variante Condition="'$(Variante)'==''">dev</Variante>
+    <BaseIntermediateOutputPath>$(LOCALAPPDATA)\CopiaInteligente-obj\$(Variante)\</BaseIntermediateOutputPath>
+    <BaseOutputPath>$(LOCALAPPDATA)\CopiaInteligente-bin\$(Variante)\</BaseOutputPath>
+  </PropertyGroup>
+</Project>

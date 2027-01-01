@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Copia inteligente · prototipo 0.1.6</title>
+<link rel="icon" href="logo/logo.png">
+<style>
+:root{--bg:#202020;--side:#2c2c2c;--card:#2b2b2b;--ctl:#343434;--line:#151515;--tx:#fff;--tx2:#c2c2c2;--ac:#4cc2ff;--onac:#00202e;--sel:#344d5a;
+--azul:#22344a;--azul2:#1f5288;--mor:#372a45;--mor2:#68418c;--amb:#40321d;--amb2:#7d5713;--ver:#20382a;--ver2:#22703e;--roj:#452627;--roj2:#8c3135}
+[data-theme=light]{--bg:#f6f6f6;--side:#ececec;--card:#fff;--ctl:#fbfbfb;--line:#c9c9c9;--tx:#1b1b1b;--tx2:#555;--ac:#0067c0;--onac:#fff;--sel:#d3e4f1;
+--azul:#edf4fc;--azul2:#8fb6df;--mor:#f6f0fb;--mor2:#bd9cda;--amb:#fdf6e8;--amb2:#d9ae63;--ver:#eef8f1;--ver2:#8cc7a0;--roj:#fdf0f0;--roj2:#dd9c9e}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.4 "Segoe UI Variable Text","Segoe UI",sans-serif;height:100vh;display:grid;grid-template-columns:250px minmax(0,1fr)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:var(--ctl);border:1.5px solid var(--line);border-radius:6px;padding:7px 14px}
+button:hover:not(:disabled){filter:brightness(1.12)}[data-theme=light] button:hover:not(:disabled){filter:brightness(.96)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:2px solid var(--tx);outline-offset:2px}
+input[type=text],input[type=datetime-local],select,textarea{background:var(--ctl);border:1.5px solid var(--line);border-radius:6px;padding:7px 10px}
+[data-theme=dark] input{color-scheme:dark}
+.pri{background:var(--ac);color:var(--onac);border-color:transparent}
+.mut{color:var(--tx2);font-size:12px}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.sp{flex:1}
+aside{background:var(--side);padding:14px 12px;display:flex;flex-direction:column;overflow:auto}
+aside .logo{width:36px}
+aside .act{background:var(--ctl);border-radius:8px;padding:12px 14px;margin:12px 0 14px}
+nav button{display:flex;width:100%;border:0;background:none;padding:10px 12px;margin:1px 0;border-radius:4px;text-align:left}
+nav button[aria-current]{background:var(--sel);font-weight:600}
+nav .new{margin-left:auto;font-size:11px;font-weight:400;color:var(--tx2)}
+main{overflow:auto;padding:22px 30px 0 26px;display:flex;flex-direction:column}
+main>.in{max-width:1000px;width:100%;flex:1}
+h1{font-size:26px;margin:0 0 2px;font-weight:600}h2{font-size:16px;margin:0 0 2px;font-weight:600}
+.demo{font-size:12px;color:var(--tx2);margin-bottom:12px}.demo button{font-size:12px;padding:2px 8px}
+.box{border:1.5px solid var(--line);background:var(--card);border-radius:7px;padding:14px 16px;margin:0 0 12px}
+.azul{background:var(--azul);border-color:var(--azul2)}.mor{background:var(--mor);border-color:var(--mor2)}.amb{background:var(--amb);border-color:var(--amb2)}.ver{background:var(--ver);border-color:var(--ver2)}.roj{background:var(--roj);border-color:var(--roj2)}
+fieldset{border:1.5px solid var(--line);background:var(--card);border-radius:7px;padding:14px 16px;margin:0 0 12px;min-width:0}
+legend{float:left;width:100%;padding:0;font-size:16px;font-weight:600}legend+*{clear:both}
+.ops{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:10px}
+.op{position:relative;display:block;border:1.5px solid var(--line);background:var(--ctl);border-radius:6px;padding:10px 12px;cursor:pointer}
+.op input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.op b{display:block;font-weight:600}.op .mut{display:block}
+.op:has(:checked){background:var(--azul);border-color:var(--ac)}.op:has(:checked) b::before{content:"✓ "}
+.op:has(:focus-visible){outline:2px solid var(--tx);outline-offset:2px}
+.op:has(:disabled){opacity:.5}
+.sub{margin-top:12px;padding-top:12px;border-top:1px solid #8884}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--azul2);background:var(--azul);border-radius:6px;padding:4px 6px 4px 10px}
+.chip button{border:0;background:none;padding:1px 7px}
+ol{list-style:none;margin:8px 0 0;padding:0}ol li{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);background:var(--ctl);border-radius:6px;padding:5px 6px 5px 12px;margin-bottom:5px;max-width:460px}
+pre{font:12px/1.6 Consolas,monospace;margin:10px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}pre mark{background:var(--ver);color:inherit;outline:1px solid var(--ver2)}
+summary{cursor:pointer}
+.pie{position:sticky;bottom:0;background:var(--bg);padding:12px 0 16px;border-top:1px solid #8884;margin-top:4px}
+.num{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}.num .op{min-width:58px;text-align:center;padding:8px 12px}.num .op.auto{text-align:left;min-width:210px}
+.tag{display:inline-block;border:1.5px solid var(--line);border-radius:5px;padding:2px 8px;font-size:12px;white-space:nowrap}
+.fil{display:flex;gap:6px;margin:0 0 10px;flex-wrap:wrap}.fil button[aria-pressed=true]{border-color:var(--tx)}
+.dia{margin:14px 0 6px;font-weight:600}
+.cop{padding:0;overflow:hidden}.cop>button{display:grid;grid-template-columns:54px minmax(0,1fr) auto 16px;gap:12px;align-items:center;width:100%;background:none;border:0;border-radius:0;text-align:left;padding:11px 16px}
+.cop>button:focus-visible{outline-offset:-3px}
+.det{padding:2px 16px 14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px}.det .box{margin:0;display:flex;flex-direction:column}
+.det ul{margin:8px 0;padding-left:18px;font-size:12px;flex:1}
+.tot{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 18px;margin-top:12px}.tot b{display:block;overflow-wrap:anywhere;font-weight:600}
+dialog{background:var(--bg);color:var(--tx);border:1.5px solid var(--line);border-radius:8px;padding:22px;width:480px;max-width:92vw}dialog::backdrop{background:#0009}
+@media(max-width:760px){body{grid-template-columns:1fr;height:auto}.tot{grid-template-columns:1fr}}
+.ic{width:44px;height:44px;border-radius:8px;display:grid;place-items:center;font-weight:700;color:#fff;flex:none}
+.pro{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 14px;margin-bottom:8px}
+.pro .mut{overflow-wrap:anywhere}.bar{height:5px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:7px;max-width:420px}.bar i{display:block;height:100%;background:var(--ac);transition:width .15s}
+.aviso{display:inline-block;border:1.5px solid var(--line);border-radius:5px;padding:2px 8px;margin-top:5px;font-size:13px}
+.dos{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:14px}.dos .box{margin:0}
+.dos select,.dos input{width:100%;margin-top:4px}.dos label{display:block;margin-top:10px;font-size:12px;color:var(--tx2)}
+.term{background:#101010;color:#e6e6e6;border:1.5px solid #000;border-radius:7px;font:13px/1.5 Consolas,monospace;padding:12px 14px}
+.term #sal{height:330px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}.term .p{color:#7cc7ff}.term .v{color:#7ddc9a}.term .a{color:#ffc46b}.term .r{color:#ff9a90}.term .g{color:#9a9a9a}
+.term form{display:flex;gap:8px;margin-top:8px}.term input{flex:1;background:none;border:0;color:inherit;font:inherit;padding:2px;outline:none;border-bottom:1px solid #555}.term input:focus{border-color:#7cc7ff}
+.man{max-height:460px;overflow:auto;margin:0}
+.ej button{font:12px Consolas,monospace;padding:5px 9px}
+/* 0.1.6 */
+[data-theme=dark]{color-scheme:dark}
+.ic img{width:100%;height:100%;object-fit:contain}.ic.im{background:none}.ic.s{width:30px;height:30px;border-radius:6px;font-size:12px}
+.pri1{background:var(--ver);border-color:var(--ver2)}.pri2{background:var(--amb);border-color:var(--amb2)}
+.nu{display:inline-grid;place-items:center;width:22px;height:22px;border:1.5px solid;border-radius:5px;font-size:12px;font-weight:700;flex:none}
+.tip{display:inline-block;width:52px;text-align:center;border:1.5px solid var(--line);background:var(--ctl);border-radius:5px;font-size:12px;font-weight:700;padding:2px 0;flex:none}
+.des{position:relative;margin-top:10px}.des>button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;padding:9px 12px}.des>button::after{content:"▾";margin-left:auto}
+.lis{position:absolute;z-index:5;left:0;right:0;top:calc(100% + 4px);background:var(--card);border:1.5px solid var(--line);border-radius:7px;padding:6px;max-height:340px;overflow:auto;box-shadow:0 8px 24px #0006}
+.lis [role=option]{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:5px;cursor:pointer}.lis [role=option]:hover,.lis [role=option]:focus{background:var(--sel);outline:none}.lis [aria-selected=true]{box-shadow:inset 0 0 0 1.5px var(--ac)}
+.lis .g{font-size:12px;font-weight:600;color:var(--tx2);padding:8px 10px 2px}
+.c2{min-width:0}.c2 b,.c2 span{display:block;overflow-wrap:anywhere}.c2 b{font-weight:600}
+.lin{display:grid;grid-template-columns:minmax(0,1fr) 200px minmax(0,1fr);gap:8px;margin-bottom:6px;align-items:stretch}.lin>div,.lin>button{border:1.5px solid var(--line);border-radius:6px;padding:8px 12px;background:var(--card)}.lin>div.azul{background:var(--azul);border-color:var(--azul2)}.lin>div.mor{background:var(--mor);border-color:var(--mor2)}.lin>button.roj{background:var(--roj);border-color:var(--roj2)}
+.cam{margin:14px 0 0}
+.bus{display:grid;grid-template-columns:20px 44px minmax(0,1fr) 250px 112px;gap:14px;align-items:center;padding:10px 14px;margin-bottom:8px}.bus input{width:18px;height:18px;margin:0}
+.est{border:1.5px solid var(--line);border-radius:6px;padding:6px 12px}.est b{display:block;font-weight:600}
+@media(max-width:1000px){.bus{grid-template-columns:20px 44px minmax(0,1fr)}.est,.bus>.fin{grid-column:3}}
+</style>
+</head>
+<body>
+<aside>
+  <div class="row" style="flex-wrap:nowrap"><img class="logo" src="logo/logo.png" alt=""><div><b>Copia inteligente</b><div class="mut">prototipo 0.1.6</div></div></div>
+  <div class="act" id="act"></div>
+  <nav id="nav" aria-label="Secciones"></nav><div class="sp"></div>
+  <button id="tema">Tema claro / oscuro</button>
+</aside>
+<main id="main"></main>
+<dialog id="dlg" aria-labelledby="dt"><h2 id="dt"></h2><p id="dx"></p><div class="row" style="justify-content:flex-end"><button id="dn">Cancelar</button><button class="pri" id="ds"></button></div></dialog>
+<script>
+const $=q=>document.querySelector(q),esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const svg=t=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">${t}</svg>`);
+const ICO={web:svg('<rect width="48" height="48" rx="11" fill="#0b7285"/><circle cx="24" cy="24" r="13" fill="none" stroke="#fff" stroke-width="3"/><path d="M11 24h26M24 11c8 8 8 18 0 26c-8-8-8-18 0-26" fill="none" stroke="#fff" stroke-width="3"/>'),
+ app:svg('<rect width="48" height="48" rx="24" fill="#e8590c"/><path d="M14 32V16l10 9l10-9v16" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round"/>'),
+ her:svg('<path d="M24 3l19 11v20L24 45L5 34V14z" fill="#5f3dc4"/><path d="M15 25l6 6l12-14" fill="none" stroke="#fff" stroke-width="5"/>')};
+const P=[{id:'web',nombre:'Proyecto web',ruta:'C:\\Proyectos\\web',color:'#5b6785',ico:'public\\favicon.ico',d:['nas','web'],r:['roj','6 más recientes aquí · 2 conflictos']},
+ {id:'her',nombre:'Herramienta',ruta:'C:\\Proyectos\\herramienta',color:'#a8451a',ico:'src\\Assets\\app.ico',d:['web','usb'],r:['azul','4 más recientes en el destino']},
+ {id:'app',nombre:'Aplicación móvil',ruta:'C:\\Proyectos\\app',color:'#0067c0',ico:'assets\\icon.png',d:['nas','casa'],r:['ver','Al día: los dos lados son iguales']},
+ {id:'doc',nombre:'Documentación',ruta:'C:\\Proyectos\\documentacion',color:'#2e7d5b',d:['nas','web'],r:['ver','Al día: los dos lados son iguales']}];
+const CON={nas:{t:'SMB',b:'\\\\servidor\\proyectos',s:''},casa:{t:'SMB',b:'\\\\nas-casa\\copias',s:''},web:{t:'SFTP',b:'sftp.ejemplo.com',s:'/proyectos · usuario',c:1},usb:{t:'Local',b:'E:\\Copias',s:''}};
+const pr=id=>P.find(p=>p.id===id),usan=(id,no)=>P.filter(p=>p.id!==no&&p.d.includes(id)).map(p=>p.nombre);
+const icono=(p,s='')=>p.ico?`<div class="ic im ${s}"><img src="${ICO[p.id]}" alt=""></div>`:`<div class="ic ${s}" style="background:${p.color}" aria-hidden="true">${p.nombre.slice(0,2).toUpperCase()}</div>`;
+let vista=location.hash.slice(1)||'dif',sel='web',abierto=-1;
+function pregunta(t,x,si,f){$('#dt').textContent=t;$('#dx').textContent=x;$('#ds').textContent=si;$('#ds').onclick=()=>{$('#dlg').close();f()};$('#dn').onclick=()=>$('#dlg').close();$('#dlg').showModal()}
+
+/* Revisar diferencias */
+const ini=()=>[['src/inicio.ts','hoy 10:31','ayer 18:02','Más reciente aquí','Llevar →','azul'],['estilos/base.css','lunes 9:10','hoy 8:45','Más reciente en el destino','← Traer','mor'],['README.md','hoy 10:12','hoy 9:58','Conflicto','Guardar los dos','roj']];
+let L=ini(),mano=0,hora='10:32',marcha=0,nota='';
+const ACC=['Llevar →','← Traer','No tocar','Guardar los dos'];
+function dif(){const p=pr('web');return `<div class="row">${icono(p)}<div><h1>Revisar diferencias</h1><div class="mut">${esc(p.nombre)} · SMB \\\\servidor\\proyectos</div></div></div>
+<div class="box cam row" style="padding:10px 14px"><div class="c2"><b>${marcha?`Comparando… ${marcha*10} %`:`Comparado a las ${hora}`}</b><span class="mut" role="status">${nota||'Si has cambiado algo desde entonces, vuelve a comparar.'}</span></div><div class="sp"></div>${marcha?'<button id="otra">Cancelar</button>':''}</div>
+<div ${marcha?'style="opacity:.45" inert':''}><div class="lin" style="margin-top:12px"><b>Este equipo</b><span class="mut" style="text-align:center">Situación y acción</span><b>Destino</b></div>
+${L.map((x,i)=>`<div class="lin"><div class="${x[5]==='mor'?'':'azul'}">${x[0]}<div class="mut">${x[1]}</div></div><button data-i="${i}" class="${x[5]==='roj'?'roj':''}"><span class="mut">${x[3]}</span><br><b>${x[4]}</b></button><div class="${x[5]==='azul'?'':'mor'}">${x[0]}<div class="mut">${x[2]}</div></div></div>`).join('')}</div>
+<div class="pie row"><span class="mut">Pulsa en el centro de una línea para cambiar su acción.${mano?` Cambiadas a mano: ${mano}.`:''}</span><div class="sp"></div><button id="otra2" ${marcha?'disabled':''}>Volver a comparar</button><button class="pri" ${marcha?'disabled':''}>Sincronizar…</button></div>`}
+let t;
+function comparar(){const ir=()=>{marcha=1;nota='';pinta();t=setInterval(()=>{if(++marcha>9){clearInterval(t);marcha=0;mano=0;hora='10:41';L=ini();L.splice(1,0,['src/menu.ts','hoy 10:38','ayer 18:02','Más reciente aquí','Llevar →','azul']);nota='1 archivo nuevo en la lista desde la comparación anterior.'}pinta()},130)};
+ mano?pregunta('¿Volver a comparar?',`Has cambiado a mano la acción de ${mano===1?'1 archivo':mano+' archivos'}. Al comparar de nuevo se pierde esa elección. No se copia nada.`,'Volver a comparar',ir):ir()}
+
+/* Elegir proyectos */
+function pro(){return `<h1>Elegir proyectos</h1><div class="mut" style="margin-bottom:14px">El icono sale del propio proyecto. Si no tiene, se ven sus iniciales.</div>${P.map(p=>`<div class="box pro">${icono(p)}<div><b>${esc(p.nombre)}</b><div class="mut">${esc(p.ruta)}</div><div class="row" style="margin-top:6px">${p.d.map((d,i)=>d?`<span class="nu pri${i+1}">${i+1}</span><span class="mut">${CON[d].t} · ${esc(CON[d].b)}</span>`:'').join('')}</div><span class="aviso ${p.r[0]}">${p.r[1]}</span></div><div class="row"><button>Quitar</button><button data-d="${p.id}">Destinos…</button><button class="pri" ${p.id==='web'?'data-v="dif"':''}>${p.r[0]==='ver'?'Abrir':'Revisar'}</button></div></div>`).join('')}`}
+
+/* Buscar proyectos: el estado sale de lo que el programa ya sabe; para saber si hay cambios, hay que comparar */
+const EST={nuevo:['','Sin añadir','Todavía no se copia'],falta:['amb','Falta el destino','Añadido, pero no se copia'],nunca:['amb','Nunca copiado','Tiene destino; falta la primera copia'],
+ copiado:['azul','Copiado',''],conf:['roj','Con conflictos',''],cambios:['azul','Con cambios',''],sin:['amb','Sin conexión','El destino no responde'],dia:['ver','Al día','Los dos lados son iguales']};
+const H=[{id:'tie',nombre:'Tienda',ruta:'C:\\Proyectos\\tienda',color:'#7b3fb3',h:'Claude Code, Node',e:'nuevo'},{id:'inf',nombre:'Informes',ruta:'C:\\Proyectos\\informes',color:'#5b6785',h:'VS Code, Python',e:'nuevo'},
+ {...pr('web'),h:'Claude Code, Node',e:'copiado',x:'Última copia: ayer a las 18:02',tras:['conf','2 conflictos · 6 más recientes aquí']},{...pr('her'),h:'Codex, .NET',e:'copiado',x:'Última copia: hace 12 días',tras:['cambios','4 más recientes en el destino']},
+ {...pr('app'),h:'VS Code',e:'copiado',x:'Última copia: hoy a las 9:20',tras:['dia']},{...pr('doc'),h:'Claude Code',e:'nunca',tras:['sin']},{id:'pru',nombre:'Pruebas',ruta:'C:\\Proyectos\\pruebas',color:'#2e7d5b',h:'Git',e:'falta'}];
+let bf='',marc=new Set(),bcomp=0;
+function bus(){const hay=Object.keys(EST).filter(k=>H.some(x=>x.e===k)),nu=marc.size;if(!hay.includes(bf))bf='';
+ const boton=x=>({nuevo:'',falta:'Destinos…',dia:'Abrir',conf:'Revisar',cambios:'Revisar',sin:'Reintentar'}[x.e]??'Comparar');
+ return `<h1>Buscar proyectos</h1><div class="mut">${H.length} proyectos encontrados en C:\\Proyectos. Buscar no copia ni cambia nada.</div>
+<div class="fil" style="margin-top:14px"><button data-f="" aria-pressed="${!bf}">Todos ${H.length}</button>${hay.map(k=>`<button data-f="${k}" class="${EST[k][0]}" aria-pressed="${bf===k}">${EST[k][1]} ${H.filter(x=>x.e===k).length}</button>`).join('')}</div>
+${H.filter(x=>!bf||x.e===bf).sort((a,b)=>hay.indexOf(a.e)-hay.indexOf(b.e)).map(x=>{const s=EST[x.e];return `<div class="box bus">${x.e==='nuevo'?`<input type="checkbox" data-m="${x.id}" ${marc.has(x.id)?'checked':''} aria-label="Marcar ${esc(x.nombre)}">`:'<span></span>'}${icono(x)}<div class="c2"><b>${esc(x.nombre)}</b><span class="mut">${esc(x.ruta)}</span><span class="mut">${x.h}</span></div><div class="est ${s[0]}"><b>${s[1]}</b><span class="mut">${x.x||s[2]}</span></div><div class="fin">${boton(x)?`<button style="width:100%" ${x.e==='falta'?'data-nada="1"':x.e==='conf'?'data-v="dif"':''}>${boton(x)}</button>`:''}</div></div>`}).join('')}
+<div class="pie row"><span class="mut" role="status">${bcomp?'Comparado ahora mismo. No se ha copiado nada.':'«Copiado» dice cuándo fue la última copia. Para saber si hay cambios desde entonces, compara.'}</span><div class="sp"></div><button id="bc">Comparar los añadidos</button><button class="pri" id="ba" ${nu?'':'disabled'}>${nu?`Añadir ${nu} ${nu===1?'marcado':'marcados'}`:'Añadir los marcados'}</button></div>`}
+
+/* Destinos */
+const fila=(c,sub)=>`<span class="tip">${c.t}</span><span class="c2"><b>${esc(c.b)}</b>${sub?`<span class="mut">${esc(sub)}</span>`:''}</span>`;
+function caja(i){const p=pr(sel),id=p.d[i],c=CON[id],o=c?usan(id,sel):[];
+ const op=(v,h)=>`<div role="option" tabindex="-1" data-o="${v}" aria-selected="${v===id}">${h}</div>`;
+ return `<section class="box ${id?'pri'+(i+1):''}"><div class="row"><span class="nu">${i+1}</span><div><h2>Prioridad ${i+1}</h2><div class="mut">${i?'De reserva: se usa si la 1 no responde':'Se usa siempre que responda'}</div></div></div>
+<div class="des"><button data-l="${i}" aria-haspopup="listbox" aria-expanded="${abierto===i}" aria-label="Conexión de prioridad ${i+1}">${c?fila(c,c.s):'<span class="c2">Sin definir</span>'}</button>
+${abierto===i?`<div class="lis" role="listbox" aria-label="Conexiones">${op('','<span class="c2">Sin definir</span>')}<div class="g">Ya configuradas</div>${Object.entries(CON).map(([k,x])=>{const u=usan(k);return op(k,fila(x,[x.s,x.c&&'contraseña guardada',u.length?'en '+u.join(', '):''].filter(Boolean).join(' · ')))}).join('')}<div class="g">Nueva</div>${op('+','<span class="tip">SMB</span><span class="c2">Carpeta compartida o local…</span>')}${op('+','<span class="tip">SFTP</span><span class="c2">Servidor SFTP…</span>')}</div>`:''}</div>
+${c?`<p class="mut">${c.c?'Contraseña guardada y cifrada. ':''}${o.length?`También la usan: ${esc(o.join(', '))}.`:'Solo la usa este proyecto.'}</p><div class="row"><button>Cambiar datos…</button><button>Probar conexión</button></div>`:''}</section>`}
+function des(){const p=pr(sel);return `<div class="row" style="margin-bottom:14px">${icono(p)}<div><h1>Destinos</h1><div class="mut">${esc(p.nombre)}</div></div></div><div class="dos" style="min-height:420px;align-items:start">${caja(0)}${caja(1)}</div><div class="pie row"><button id="inter">Intercambiar prioridad</button><div class="sp"></div><button data-v="pro">Cancelar</button><button class="pri" data-v="pro">Guardar</button></div>`}
+
+const V={bus:['Buscar proyectos',bus],pro:['Elegir proyectos',pro],des:['Destinos',des],dif:['Revisar diferencias',dif]};
+function pinta(){if(!V[vista])vista='dif';$('#main').innerHTML=`<div class="in"><div class="demo">Prototipo con datos inventados: no copia nada.</div>${V[vista][1]()}</div>`;
+ $('#nav').innerHTML=Object.entries(V).map(([k,v])=>`<button data-v="${k}" ${k===vista?'aria-current="page"':''}>${v[0]}<span class="new">cambia</span></button>`).join('');
+ const a=pr(vista==='des'?sel:'web');$('#act').innerHTML=`<div class="mut">Proyecto activo</div><div class="row" style="margin-top:6px;flex-wrap:nowrap">${icono(a,'s')}<b>${esc(a.nombre)}</b></div>`}
+function elige(v){if(v==='+'){pregunta('Conexión nueva','Aquí se abren los datos de la conexión, igual que ahora.','Entendido',()=>{});return}const p=pr(sel);if(v&&p.d[1-abierto]===v){pregunta('Ya es la otra prioridad','Los dos destinos no pueden ser el mismo. Usa «Intercambiar prioridad» si quieres cambiar el orden.','Entendido',()=>{});return}const i=abierto;p.d[i]=v;abierto=-1;pinta();$(`[data-l="${i}"]`).focus()}
+document.addEventListener('click',e=>{const b=e.target.closest('button,[role=option]');if(!b){if(abierto>=0&&!e.target.closest('.lis')){abierto=-1;pinta()}return}
+ const d=b.dataset;
+ if(b.id==='tema'){const h=document.documentElement;h.dataset.theme=h.dataset.theme==='dark'?'light':'dark'}
+ else if(b.id==='otra'&&marcha){clearInterval(t);marcha=0;nota='Cancelado: se ve la comparación anterior.';pinta()}
+ else if(b.id==='otra'||b.id==='otra2')comparar();
+ else if(b.id==='inter'){pr(sel).d.reverse();pinta()}
+ else if(d.f!==undefined){bf=d.f;pinta()}
+ else if(b.id==='bc'){bcomp=1;H.forEach(x=>{if(x.tras){x.e=x.tras[0];x.x=x.tras[1]||''}});pinta()}
+ else if(b.id==='ba'){H.forEach(x=>{if(marc.has(x.id))x.e='falta'});marc.clear();pinta()}
+ else if(d.o!==undefined)elige(d.o);
+ else if(d.l){abierto=abierto==d.l?-1:+d.l;pinta();$('.lis [aria-selected=true]')?.focus()}
+ else if(d.d){sel=d.d;vista='des';pinta()}
+ else if(d.v){vista=d.v;abierto=-1;clearInterval(t);marcha=0;pinta()}
+ else if(d.i){const x=L[d.i];x[4]=ACC[(ACC.indexOf(x[4])+1)%4];if(!x.m){x.m=1;mano++}pinta();$(`[data-i="${d.i}"]`).focus()}});
+document.addEventListener('change',e=>{const m=e.target.dataset.m;if(!m)return;e.target.checked?marc.add(m):marc.delete(m);pinta();$(`[data-m="${m}"]`).focus()});
+document.addEventListener('keydown',e=>{if(abierto<0)return;const o=[...document.querySelectorAll('.lis [role=option]')],k=o.indexOf(document.activeElement);
+ if(e.key==='Escape'){const i=abierto;abierto=-1;pinta();$(`[data-l="${i}"]`).focus()}
+ else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();o[(k+(e.key==='ArrowDown'?1:-1)+o.length)%o.length].focus()}
+ else if(e.key==='Enter'&&k>=0){e.preventDefault();elige(o[k].dataset.o)}});
+pinta();
+</script>
+</body>
+</html>

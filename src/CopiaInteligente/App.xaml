@@ -1,0 +1,104 @@
+<Application x:Class="CopiaInteligente.App" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" StartupUri="MainWindow.xaml" ThemeMode="Dark">
+  <Application.Resources>
+    <Style x:Key="Card" TargetType="Border">
+      <Setter Property="Background" Value="{DynamicResource ControlFillColorDefaultBrush}"/>
+      <Setter Property="CornerRadius" Value="9"/><Setter Property="Padding" Value="14"/><Setter Property="Margin" Value="0,0,0,12"/>
+    </Style>
+    <Style x:Key="Sub" TargetType="TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}"/>
+      <Setter Property="FontSize" Value="12"/><Setter Property="TextWrapping" Value="Wrap"/>
+    </Style>
+    <Style x:Key="Caja" TargetType="Border"><Setter Property="CornerRadius" Value="6"/><Setter Property="BorderThickness" Value="1.5"/></Style>
+    <Style TargetType="Button">
+      <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}"/>
+      <Setter Property="Background" Value="{DynamicResource ControlFillColorSecondaryBrush}"/>
+      <Setter Property="BorderBrush" Value="#80000000"/>
+      <Setter Property="Padding" Value="14,8"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+        <Border x:Name="Fondo" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}" CornerRadius="6" BorderThickness="1.5" BorderBrush="{TemplateBinding BorderBrush}">
+          <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+        <ControlTemplate.Triggers>
+          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Fondo" Property="Opacity" Value="0.75"/></Trigger>
+          <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Fondo" Property="BorderBrush" Value="{DynamicResource TextFillColorPrimaryBrush}"/></Trigger>
+          <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.4"/></Trigger>
+        </ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style x:Key="Centro" TargetType="Button">
+      <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+        <Border x:Name="Fondo" Background="{TemplateBinding Background}" CornerRadius="6" BorderThickness="1.5" BorderBrush="{TemplateBinding BorderBrush}"><ContentPresenter VerticalAlignment="Center"/></Border>
+        <ControlTemplate.Triggers>
+          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Fondo" Property="BorderBrush" Value="{DynamicResource TextFillColorPrimaryBrush}"/></Trigger>
+          <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Fondo" Property="BorderBrush" Value="{DynamicResource TextFillColorPrimaryBrush}"/></Trigger>
+        </ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <DataTemplate x:Key="LineaDestino"><DockPanel Margin="0,4,0,0">
+      <Border Style="{StaticResource Caja}" Background="{Binding Tono.Fondo}" BorderBrush="{Binding Tono.Marco}" Width="21" Height="21" Margin="0,0,7,0" ToolTip="Prioridad"><TextBlock Text="{Binding Numero}" FontSize="12" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+      <TextBlock Text="{Binding Texto}" ToolTip="{Binding Texto}" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/></DockPanel></DataTemplate>
+    <Style x:Key="Filtro" TargetType="RadioButton">
+      <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}"/>
+      <Setter Property="GroupName" Value="filtro"/><Setter Property="Margin" Value="0,0,6,6"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="RadioButton">
+        <Border x:Name="Fondo" Background="{TemplateBinding Background}" CornerRadius="6" Padding="12,6" BorderThickness="1.5" BorderBrush="{TemplateBinding BorderBrush}"><ContentPresenter/></Border>
+        <ControlTemplate.Triggers>
+          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Fondo" Property="Opacity" Value="0.8"/></Trigger>
+          <Trigger Property="IsChecked" Value="True"><Setter TargetName="Fondo" Property="BorderBrush" Value="{DynamicResource TextFillColorPrimaryBrush}"/></Trigger>
+        </ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style x:Key="Panel" TargetType="Border"><Setter Property="Background" Value="{DynamicResource ControlFillColorDefaultBrush}"/><Setter Property="BorderBrush" Value="#80000000"/>
+      <Setter Property="CornerRadius" Value="7"/><Setter Property="BorderThickness" Value="1.5"/><Setter Property="Padding" Value="16,12"/><Setter Property="Margin" Value="0,0,0,12"/></Style>
+    <Style x:Key="Pregunta" TargetType="TextBlock"><Setter Property="FontSize" Value="16"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="TextWrapping" Value="Wrap"/></Style>
+    <Style x:Key="OpcionGrande" TargetType="RadioButton">
+      <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}"/><Setter Property="Background" Value="{DynamicResource ControlFillColorDefaultBrush}"/>
+      <Setter Property="BorderBrush" Value="#80000000"/><Setter Property="Margin" Value="0,0,8,8"/><Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="RadioButton">
+        <Border x:Name="Fondo" Background="{TemplateBinding Background}" CornerRadius="6" Padding="16,12" BorderThickness="1.5" BorderBrush="{TemplateBinding BorderBrush}"><StackPanel>
+          <StackPanel Orientation="Horizontal" TextElement.FontWeight="SemiBold" TextElement.FontSize="16"><TextBlock x:Name="Marca" Text="✓ " Visibility="Collapsed"/><TextBlock Text="{TemplateBinding Tag}"/></StackPanel>
+          <ContentPresenter/></StackPanel></Border>
+        <ControlTemplate.Triggers>
+          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Fondo" Property="Opacity" Value="0.8"/></Trigger>
+          <Trigger Property="IsChecked" Value="True"><Setter TargetName="Fondo" Property="Background" Value="#342882E6"/><Setter TargetName="Fondo" Property="BorderBrush" Value="{DynamicResource AccentFillColorDefaultBrush}"/><Setter TargetName="Marca" Property="Visibility" Value="Visible"/></Trigger>
+          <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Fondo" Property="BorderBrush" Value="{DynamicResource TextFillColorPrimaryBrush}"/></Trigger>
+        </ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter></Style>
+    <Style x:Key="Opcion" TargetType="RadioButton">
+      <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}"/><Setter Property="Background" Value="{DynamicResource ControlFillColorDefaultBrush}"/>
+      <Setter Property="BorderBrush" Value="#80000000"/><Setter Property="Margin" Value="0,0,8,8"/><Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="RadioButton">
+        <Border x:Name="Fondo" Background="{TemplateBinding Background}" CornerRadius="6" Padding="12,9" BorderThickness="1.5" BorderBrush="{TemplateBinding BorderBrush}"><StackPanel VerticalAlignment="Center">
+          <StackPanel Orientation="Horizontal" TextElement.FontWeight="SemiBold" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"><TextBlock x:Name="Marca" Text="✓ " Visibility="Collapsed"/><ContentPresenter/></StackPanel>
+          <TextBlock x:Name="Nota" Text="{TemplateBinding Tag}" Style="{StaticResource Sub}"/></StackPanel></Border>
+        <ControlTemplate.Triggers>
+          <Trigger Property="Tag" Value="{x:Null}"><Setter TargetName="Nota" Property="Visibility" Value="Collapsed"/></Trigger>
+          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Fondo" Property="Opacity" Value="0.8"/></Trigger>
+          <Trigger Property="IsChecked" Value="True"><Setter TargetName="Fondo" Property="Background" Value="#342882E6"/><Setter TargetName="Fondo" Property="BorderBrush" Value="{DynamicResource AccentFillColorDefaultBrush}"/><Setter TargetName="Marca" Property="Visibility" Value="Visible"/></Trigger>
+          <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Fondo" Property="BorderBrush" Value="{DynamicResource TextFillColorPrimaryBrush}"/></Trigger>
+          <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.45"/></Trigger>
+        </ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style x:Key="Plegable" TargetType="ToggleButton">
+      <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}"/><Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ToggleButton">
+        <Border x:Name="Fondo" Background="Transparent" CornerRadius="5" Padding="14,9,8,9" BorderThickness="1" BorderBrush="Transparent"><ContentPresenter/></Border>
+        <ControlTemplate.Triggers>
+          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Fondo" Property="Background" Value="{DynamicResource ControlFillColorDefaultBrush}"/></Trigger>
+          <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Fondo" Property="BorderBrush" Value="{DynamicResource TextFillColorPrimaryBrush}"/></Trigger>
+        </ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style x:Key="Nav" TargetType="RadioButton">
+      <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}"/>
+      <Setter Property="GroupName" Value="nav"/><Setter Property="Margin" Value="0,1"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="RadioButton">
+        <Grid Background="Transparent" Height="38">
+          <Border x:Name="Fill" CornerRadius="4" Opacity="0" Background="{DynamicResource AccentFillColorDefaultBrush}"/>
+          <ContentPresenter Margin="12,0" VerticalAlignment="Center"/>
+        </Grid>
+        <ControlTemplate.Triggers>
+          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Fill" Property="Opacity" Value="0.1"/></Trigger>
+          <Trigger Property="IsChecked" Value="True"><Setter TargetName="Fill" Property="Opacity" Value="0.22"/><Setter Property="FontWeight" Value="SemiBold"/></Trigger>
+          <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Fill" Property="Opacity" Value="0.35"/></Trigger>
+          <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.45"/></Trigger>
+        </ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter>
+    </Style>
+  </Application.Resources>
+</Application>
