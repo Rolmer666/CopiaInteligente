@@ -5,7 +5,7 @@ Dos `.exe` autocontenidos sobre .NET 10: la ventana (WPF) y `copia.exe`, la lín
 ```
 src/CopiaInteligente (ventana)     src/Cli (copia.exe)
         └───────────────┬───────────────┘
-src/Comun             (ajustes, contraseñas, conexiones, comparar y sincronizar todos, buscar)
+src/Comun             (ajustes, contraseñas, conexiones, comparar y sincronizar todos, buscar, copias programadas)
         │
 src/Motor             (comparar, copiar, versiones, copia.md, recomendar)
         │ IAlmacen
@@ -15,6 +15,8 @@ src/Motor             (comparar, copiar, versiones, copia.md, recomendar)
 El motor no conoce la interfaz ni pregunta nada: lanza excepciones (`HuellaNoConfiada`, `AccesoDenegado`, `ProyectoReservado`, `ProyectoBloqueado`, `DestinoNoDisponible`) y deciden la ventana o la línea de comandos.
 
 Lo que hacen las dos va en `Motor` o en `Comun`, nunca repetido. Las órdenes y opciones de `copia.exe` se definen una sola vez, en `src/Motor/Manual.cs`: de ahí salen la comprobación de lo escrito, la ayuda y el manual de `copia.md`. Las dos pueden estar abiertas a la vez: la ventana vigila `ajustes.json` y el motor bloquea cada proyecto mientras copia.
+
+**Copias programadas** (`Programacion.cs`): el horario es una tarea de Windows en la carpeta `Copia inteligente`, que se maneja por COM (`Schedule.Service`). A su hora, Windows abre `CopiaInteligente.exe --programada [ruta]`, que copia sin ventana con `Todos.Sincronizar`, anota el resultado en `datos/programadas.json` y avisa si hay algo que revisar. `datos/programada.lock` evita que dos coincidan. Cada copia del programa solo ve sus tareas y las que apuntan a un `.exe` que ya no existe.
 
 ## Recorrido de una sincronización
 
