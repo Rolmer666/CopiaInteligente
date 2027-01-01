@@ -19,7 +19,7 @@ Solo con carpetas de prueba, nunca con proyectos reales. Los comandos están en 
 | `--medir <resultados>` | Arranque, RAM y CPU |
 
 - **Distribuible:** descomprime el `.zip` en una carpeta temporal y repite con esos `.exe` `--cli` y `--flujo`. Hecho con la 0.1.9 descargada de GitHub (`--cli`, `--flujo` y `--bloque`), sin fallos.
-- **Actualización:** compila con `-p:Version=0.1.0` en una carpeta temporal y actualiza desde GitHub. Hecho con la 0.1.9: por la terminal, con «Actualizar ahora» y con «Al cerrar». También con el programa abierto (espera) y con un paquete incompleto (no cambia nada).
+- **Actualización:** compila con `-p:Version=0.1.0` en una carpeta temporal y actualiza desde GitHub. Hecho con la 0.1.9: por la terminal, con «Actualizar ahora» y con «Al cerrar». De la 0.1.9 a la 0.1.10 lo hizo el usuario en su equipo. También con el programa abierto (espera) y con un paquete incompleto (no cambia nada).
 
 ## Rendimiento medido (2026-12-31, un equipo)
 
