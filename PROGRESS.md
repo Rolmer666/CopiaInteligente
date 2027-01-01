@@ -1,10 +1,10 @@
 # Estado
 
-> 2027-01-01 · versión 0.1.9
+> 2027-01-01 · versión 0.1.10
 
-La 0.1.9 está terminada y probada en un solo equipo, con carpetas de prueba. Detalle en [TESTING.md](TESTING.md). Publicada en <https://github.com/Rolmer666/CopiaInteligente>; las siguientes, con `distribuir/publicar.ps1`. La rama principal no se puede borrar ni reescribir.
+La 0.1.10 está terminada y probada en un solo equipo, con carpetas de prueba. Detalle en [TESTING.md](TESTING.md). Publicada en <https://github.com/Rolmer666/CopiaInteligente>; las siguientes, con `distribuir/publicar.ps1`. La rama principal no se puede borrar ni reescribir.
 
-**Siguiente paso:** poner la 0.1.9 a mano en los demás equipos, porque la 0.1.8 no sabe actualizarse, y hacer la prueba entre dos equipos ([TODO.md](TODO.md)).
+**Siguiente paso:** poner la última versión a mano en los equipos que sigan con la 0.1.8, porque la 0.1.8 no sabe actualizarse, y hacer la prueba entre dos equipos ([TODO.md](TODO.md)).
 
 | Fase del plan | Estado |
 |---|---|

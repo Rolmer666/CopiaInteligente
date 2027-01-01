@@ -2,7 +2,7 @@
 
 Programa portable de Windows que mantiene iguales tus proyectos y carpetas en varios equipos, a través de una carpeta, una carpeta compartida (SMB) o un servidor SFTP. Enseña las diferencias, recomienda qué hacer y no cambia nada hasta que lo confirmas.
 
-Versión actual: 0.1.9 ([cambios](CHANGELOG.md)).
+Versión actual: 0.1.10 ([cambios](CHANGELOG.md)).
 
 ## Usarlo
 

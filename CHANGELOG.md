@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.1.10] - 2027-01-01
+
+- «Comparar por contenido», en Revisar diferencias, va en rojo para distinguirlo de «Volver a comparar»: lee todos los archivos y tarda más.
+
 ## [0.1.9] - 2027-01-01
 
 - Decidir en bloque al revisar diferencias: sobre todo lo que se ve en la lista o solo sobre las líneas marcadas. Un borrado se puede propagar, recuperar o dejar; en un conflicto puede quedar el de este equipo, el del remoto, el más reciente o los dos. Hay «Deshacer».
