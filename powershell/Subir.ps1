@@ -30,6 +30,8 @@ function Read-Settings([string]$path) {
     return @{ Sesion=$data.Sesion; Destino=[string]$data.Destino; Carpeta=$folder }
 }
 
+$accionesReserva = 'Ser líder','Cambiar hora de fin','Liberar liderazgo'
+
 # Columnas del resumen y estado que cuenta cada una.
 $columnas = [ordered]@{ Nuevos='Nuevo'; 'Cambiados aquí'='Cambiado aquí'; 'Cambiados en el NAS'='Cambiado en el NAS'; Conflictos='Conflicto'; 'Borrados en el NAS'='Borrado en el NAS' }
 
@@ -45,14 +47,14 @@ function Get-ProjectSummary($projects,$plan,$rules=@{}) {
 }
 
 # Resumen de todo lo que se va a escribir en el NAS. Vacío si no hay nada que aplicar.
-function Get-ConfirmationText($summary,$choices) {
+function Get-ConfirmationText($summary,$choices,[datetime]$until) {
     $lines = @()
     $total = 0
     $risk = 0
     foreach ($item in $summary) {
         $choice = $choices[$item.Proyecto]
-        if ($choice -in 'Ser líder','Liberar liderazgo') {
-            $lines += "$($item.Proyecto): $($choice.ToLower())"
+        if ($choice -in $accionesReserva) {
+            $lines += "$($item.Proyecto): $($choice.ToLower())$(if ($choice -ne 'Liberar liderazgo') { " hasta $($until.ToString('dd/MM/yyyy HH:mm'))" })"
             continue
         }
         if (!$choice -or !$acciones.Contains($choice)) { continue }
@@ -74,7 +76,8 @@ function Get-ConfirmationText($summary,$choices) {
     return "$text`r`nLo que se sustituye se guarda en $versiones.`r`n`r`n¿Aplicar estos cambios?"
 }
 
-function Select-ProjectActions($summary,$rules,$saved=@{}) {
+# $reservation.Hasta: propuesta al abrir y hora elegida al aceptar.
+function Select-ProjectActions($summary,$rules,$saved=@{},$reservation=@{ Hasta=Get-DefaultEnd }) {
     Add-Type -AssemblyName System.Windows.Forms
     Add-Type -AssemblyName System.Drawing
     $form = [Windows.Forms.Form]::new()
@@ -129,7 +132,7 @@ function Select-ProjectActions($summary,$rules,$saved=@{}) {
             if ($rule.CanClaim) { $null = $options.Add('Ser líder') }
             if ($rule.CanRelease) {
                 if (!$rule.Blocked -and $item.Total) { $options.AddRange([object[]]@($acciones.Keys)) }
-                $null = $options.Add('Liberar liderazgo')
+                $options.AddRange([object[]]@('Cambiar hora de fin','Liberar liderazgo'))
             }
             $previous = $saved[$item.Proyecto]
             # Lo que puede pisar el NAS se elige cada vez.
@@ -141,6 +144,20 @@ function Select-ProjectActions($summary,$rules,$saved=@{}) {
                 $grid.Rows[$index].DefaultCellStyle.ForeColor = [Drawing.Color]::Gray
             }
         }
+        $when = [Windows.Forms.FlowLayoutPanel]::new()
+        $when.Dock = 'Bottom'
+        $when.Height = 40
+        $when.Padding = [Windows.Forms.Padding]::new(6,4,0,0)
+        $caption = [Windows.Forms.Label]::new()
+        $caption.Text = 'Las reservas que pongas o cambies ahora acaban el:'
+        $caption.AutoSize = $true
+        $caption.Margin = [Windows.Forms.Padding]::new(3,6,3,0)
+        $picker = [Windows.Forms.DateTimePicker]::new()
+        $picker.Format = 'Custom'
+        $picker.CustomFormat = 'dd/MM/yyyy  HH:mm'
+        $picker.Width = 180
+        $picker.Value = $reservation.Hasta
+        $when.Controls.AddRange([Windows.Forms.Control[]]@($caption,$picker))
         $buttons = [Windows.Forms.FlowLayoutPanel]::new()
         $buttons.Dock = 'Bottom'
         $buttons.Height = 46
@@ -161,7 +178,7 @@ function Select-ProjectActions($summary,$rules,$saved=@{}) {
         }
         $form.Add_Shown({ $form.Activate() })
         $form.CancelButton = $buttons.Controls[0]
-        $form.Controls.AddRange([Windows.Forms.Control[]]@($grid,$label,$buttons))
+        $form.Controls.AddRange([Windows.Forms.Control[]]@($grid,$label,$when,$buttons))
         # Unica confirmacion. Responder No devuelve a la ventana con las acciones intactas.
         $state = @{ Choices=@{} }
         $form.Add_FormClosing({
@@ -171,13 +188,19 @@ function Select-ProjectActions($summary,$rules,$saved=@{}) {
             if (!$grid.EndEdit()) { return }
             $choices = @{}
             foreach ($row in $grid.Rows) { $choices[$row.Cells[0].Value] = $row.Cells[$pick].Value }
-            $text = Get-ConfirmationText $summary $choices
+            $until = $picker.Value.AddSeconds(-$picker.Value.Second)
+            if (@($choices.Values | Where-Object { $_ -in 'Ser líder','Cambiar hora de fin' }).Count -and $until -le (Get-Date)) {
+                $null = [Windows.Forms.MessageBox]::Show($form,'La hora de fin de la reserva ya ha pasado. Elige otra.',$form.Text)
+                return
+            }
+            $text = Get-ConfirmationText $summary $choices $until
             if ($text) {
                 $icon = if ($text -match 'Atención:') { 'Warning' } else { 'Question' }
                 $answer = [Windows.Forms.MessageBox]::Show($form,$text,'Confirmar cambios en el NAS','YesNo',$icon,'Button2')
                 if ($answer -ne 'Yes') { return }
             }
             $state.Choices = $choices
+            $reservation.Hasta = $until
             $eventArgs.Cancel = $false
         })
         if ($form.ShowDialog() -ne 'OK') { return @{} }
@@ -247,7 +270,8 @@ try {
             $summary | Out-GridView -Title 'Solo consulta por proyecto. No se subira nada.' -Wait
             return
         }
-        $choices = Select-ProjectActions $summary $rules $prefs.Acciones
+        $reservation = @{ Hasta=Get-DefaultEnd }
+        $choices = Select-ProjectActions $summary $rules $prefs.Acciones $reservation
         if (!$choices.Count) { return }
         foreach ($item in $summary) {
             $choice = $choices[$item.Proyecto]
@@ -256,14 +280,14 @@ try {
             }
         }
         Save-Preferences $prefsPath $prefs
-        $changes = @($projects | Where-Object { $choices[$_.Name] -in 'Ser líder','Liberar liderazgo' })
+        $changes = @($projects | Where-Object { $choices[$_.Name] -in $accionesReserva })
         $selection = @(Select-UploadPlan $plan $choices)
         if (!$changes.Count -and !$selection.Count) { Show-Message 'No se ha seleccionado nada para aplicar.'; return }
         # Todo lo elegido ya se ha confirmado en la ventana.
         Start-ProgressWindow $false
         if ($selection.Count) { $done += Invoke-Upload $selection $projects $rules $plan $states $datos }
         foreach ($project in $changes) {
-            $done += Set-NasLeader $project $rules[$project.Name] ($choices[$project.Name] -eq 'Liberar liderazgo')
+            $done += Set-NasLeader $project $rules[$project.Name] ($choices[$project.Name] -eq 'Liberar liderazgo') $reservation.Hasta
         }
         $rules = $null
         Stop-ProgressWindow

@@ -10,7 +10,7 @@ foreach ($f in 'Nucleo','Copiar','Leer-Copia','Preferencias','Sftp','Ventana') {
 # De Subir.ps1 solo las funciones: el resto abre ventanas.
 $ast = [Management.Automation.Language.Parser]::ParseFile("$codigo\Subir.ps1",[ref]$null,[ref]$null)
 foreach ($f in $ast.FindAll({ param($x) $x -is [Management.Automation.Language.FunctionDefinitionAst] },$false)) { . ([scriptblock]::Create($f.Extent.Text)) }
-. ([scriptblock]::Create(($ast.FindAll({ param($x) $x -is [Management.Automation.Language.AssignmentStatementAst] -and $x.Left.Extent.Text -eq '$columnas' },$false)[0].Extent.Text)))
+. ([scriptblock]::Create(($ast.FindAll({ param($x) $x -is [Management.Automation.Language.AssignmentStatementAst] -and $x.Left.Extent.Text -in '$columnas','$accionesReserva' },$false).Extent.Text -join "`n")))
 $programa = 'PowerShell pruebas'
 $winscp = Join-Path ${env:ProgramFiles(x86)} 'WinSCP\WinSCP.com'
 $omitidas = @('extracciones')
@@ -48,6 +48,7 @@ Test-Si 'exclusiones y proyecto' ("$($c.Excluir)" -eq 'borradores/ *.log' -and $
 $c = Get-Config '- Reservado para: OTRO hasta mañana'
 Test-Si 'fecha que no se entiende: vigente y con aviso' ((Get-ReservationOwner $c) -eq 'OTRO' -and $c.Avisos.Count -eq 1)
 Test-Si 'sin reserva' (!(Get-ReservationOwner (Get-Config '- Reservado para: ninguno')))
+Test-Si 'hora propuesta' ((Get-DefaultEnd ([datetime]'2030-05-01 09:00')) -eq [datetime]'2030-05-01 20:00' -and (Get-DefaultEnd ([datetime]'2030-05-01 19:30')) -eq [datetime]'2030-05-02 20:00')
 Test-Si 'otro copia.md' ($null -eq (Read-CopiaText "# Receta`n`nhola"))
 Test-Si 'a mano y sin marcas' ((Read-CopiaText "- Reservado para: X").Reserva -eq 'X')
 
@@ -103,14 +104,22 @@ if ($Servidor) {
         if ($Parte -eq 'nuevo') {
             Get-Vista
             Test-Si 'sin reserva no se sube' ($reglas.web.Blocked -and $reglas.web.CanClaim)
-            $null = Set-NasLeader $proyectos[0] $reglas.web $false
+            Test-Falla 'hora de fin pasada' 'ya ha pasado' { Set-NasLeader $proyectos[0] $reglas.web $false (Get-Date).AddMinutes(-1) }
+            $null = Set-NasLeader $proyectos[0] $reglas.web $false '2099-01-01 20:00'
             Get-Vista
+            Test-Si "reserva con hora de fin: $($reglas.web.Status)" ($reglas.web.Status -eq "$yo hasta 2099-01-01 20:00")
             Test-Si 'líder' ($reglas.web.CanRelease -and !$reglas.web.Blocked)
             Test-Si 'tres nuevos, sin claves ni dependencias' ($plan.Count -eq 3 -and !@($plan | Where-Object Estado -ne 'Nuevo').Count)
             $null = Invoke-Subida 'Solo nuevos'
             Test-Si 'han llegado' ([IO.File]::ReadAllText("$nas\web\sub dir\ñ c.txt") -eq 'c1' -and !(Test-Path "$nas\web\.env"))
             Get-Vista
             Test-Si 'al día' ($plan.Count -eq 0)
+            $null = Set-NasLeader $proyectos[0] $reglas.web $false '2099-02-02 18:30'
+            Get-Vista
+            Test-Si "cambiar la hora: $($reglas.web.Status)" ($reglas.web.Status -eq "$yo hasta 2099-02-02 18:30" -and !$reglas.web.Blocked)
+            Set-ReservationFile "$nas\web\copia.md" 'web' "$yo hasta 2020-01-01 10:00"
+            Get-Vista
+            Test-Si 'al acabar la reserva queda libre' ($reglas.web.Blocked -and $reglas.web.CanClaim -and !$reglas.web.Leader)
             Test-Si 'sin bloqueos ni temporales' (!(Get-ChildItem $nas -Recurse -Force | Where-Object { $_.Name -like '.copia-tmp-*' -or $_.FullName -like '*\bloqueos\*' }))
         }
 
@@ -155,7 +164,7 @@ $reloj.Start()
                 if (!$p.WaitForExit(75000)) { $p.Kill(); Test-Si 'acaba a tiempo' $false }
             } finally { $env:LOCALAPPDATA = $antes; $env:PRUEBA_SESION = $null }
             $s = if (Test-Path "$raiz\salida") { [IO.File]::ReadAllText("$raiz\salida") }
-            Test-Si "recorrido completo: $s $([IO.File]::ReadAllText("$raiz\errores",[Text.Encoding]::GetEncoding(850)))" ($s -match 'Líder en el NAS' -and $s -match 'Archivos subidos: 3' -and $s -notmatch 'Error' -and (Test-Path "$nas\web\sub dir\ñ c.txt"))
+            Test-Si "recorrido completo: $s $([IO.File]::ReadAllText("$raiz\errores",[Text.Encoding]::GetEncoding(850)))" ($s -match 'Líder en el NAS: \S+ hasta \d{4}-' -and $s -match 'Archivos subidos: 3' -and $s -notmatch 'Error' -and (Test-Path "$nas\web\sub dir\ñ c.txt"))
             if ($Capturas -and (Test-Path "$raiz\salida.png")) { $null = [IO.Directory]::CreateDirectory($Capturas); Copy-Item "$raiz\salida.png" "$Capturas\panel.png" }
         }
 
@@ -261,10 +270,10 @@ if ($Capturas -and !$Servidor) {
     })
     $reloj.Start()
     $null = Select-ProjectActions $resumen $r @{ api='Nuevos y cambiados aquí'; web='Todo, aunque pise el NAS' }
-    Test-Si "opciones: $($vista.Opciones -join ' / ')" ($vista.Opciones[0] -eq 'Omitir,Solo nuevos,Nuevos y cambiados aquí,Todo, aunque pise el NAS,Liberar liderazgo' -or $vista.Opciones -contains 'Omitir,Ser líder')
+    Test-Si "opciones: $($vista.Opciones -join ' / ')" ($vista.Opciones[0] -eq 'Omitir,Solo nuevos,Nuevos y cambiados aquí,Todo, aunque pise el NAS,Liberar liderazgo' -or ($vista.Opciones -contains 'Omitir,Ser líder' -and $vista.Opciones[0] -like '*Cambiar hora de fin,Liberar liderazgo'))
     Test-Si 'recuerda lo seguro, no lo que pisa el NAS' ("$($vista.Valor -join '|')" -eq 'Nuevos y cambiados aquí|Omitir|Omitir')
-    $texto = Get-ConfirmationText $resumen @{ web='Todo, aunque pise el NAS'; notas='Ser líder' }
-    Test-Si "confirmación: $texto" ($texto -match 'se suben: 6' -and $texto -match 'Atención: 3' -and $texto -match 'notas: ser líder')
+    $texto = Get-ConfirmationText $resumen @{ web='Todo, aunque pise el NAS'; notas='Ser líder' } '2030-05-01 20:00'
+    Test-Si "confirmación: $texto" ($texto -match 'se suben: 6' -and $texto -match 'Atención: 3' -and $texto -match 'notas: ser líder hasta 01/05/2030 20:00')
 }
 "RESULTADO POWERSHELL: $($cuenta.Bien) bien, $($cuenta.Mal) fallos"
 exit [int]($cuenta.Mal -gt 0)

@@ -13,7 +13,6 @@
 
 - [ ] Elegir una licencia para el repositorio: sin ella nadie puede reutilizar el código
 - [ ] Firmar los `.exe`, para que Windows no avise
-- [ ] Versión en PowerShell: decidir si la reserva debe seguir siendo obligatoria para subir, o pedir hora de fin para que nadie deje un proyecto bloqueado
 - [ ] Publicar en Microsoft Store (estaría bien, sin prisa). Quita el aviso de SmartScreen, pero una empresa puede bloquear también la Store. Pide un MSIX, desactivar ahí el actualizador, un alias fijo para `copia.exe` y las copias programadas, y guardar los ajustes donde no se pierdan al desinstalar
 - [ ] Iconos en `.svg` y elegir el icono a mano
 - [ ] Entrar en SFTP con clave en vez de contraseña

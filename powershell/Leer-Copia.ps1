@@ -120,13 +120,15 @@ function Set-ReservationFile($file,$name,$owner) {
         ) -join "`r`n"
     }
     [IO.File]::WriteAllText($file,$text,[Text.UTF8Encoding]::new($bom))
-    $check = (Read-CopiaFile $file).Reserva
+    $check = (Read-CopiaFile $file).ReservaTexto
     if ($check -ne $(if ($owner -eq 'ninguno') { '' } else { $owner })) { throw 'No se pudo validar la reserva.' }
 }
 
-function Set-NasLeader($project,$before,[bool]$release) {
+# Reserva para este equipo hasta $until, o cambia la hora de una reserva propia.
+function Set-NasLeader($project,$before,[bool]$release,[datetime]$until) {
+    if (!$release -and $until -le (Get-Date)) { throw 'La hora de fin de la reserva ya ha pasado.' }
     $name = $project.Name
-    $owner = if ($release) { 'ninguno' } else { [Environment]::MachineName }
+    $owner = if ($release) { 'ninguno' } else { "$([Environment]::MachineName) hasta $($until.ToString('yyyy-MM-dd HH:mm',[Globalization.CultureInfo]::InvariantCulture))" }
     $file = New-TempPath
     try {
         $tree = Get-RemoteTree @() @($project)
@@ -137,7 +139,7 @@ function Set-NasLeader($project,$before,[bool]$release) {
         $null = Enter-NasLock @($name)
         $tree = Get-RemoteTree @() @($project)
         $now = Get-CopiaRules $project $tree $file
-        if ($before.Hash -ne $now.Hash -or ($release -and !$now.CanRelease) -or (!$release -and !$now.CanClaim)) {
+        if ($before.Hash -ne $now.Hash -or ($release -and !$now.CanRelease) -or (!$release -and !$now.CanClaim -and !$now.CanRelease)) {
             throw "La reserva de $name ha cambiado o está bloqueada. Vuelve a comparar."
         }
         Set-ReservationFile $file $name $owner

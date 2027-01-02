@@ -56,6 +56,7 @@ Todas del 2026-12-31. «Usuario» indica que la tomó quien encarga el programa;
 | La misma carpeta en dos destinos es una línea, con el más reciente como prioridad 1 | Se trae siempre lo último |
 | La versión en PowerShell vive en `powershell/`, con número propio y su `.zip` en la misma publicación | Sus reglas se cambian junto a las del motor, y el actualizador solo mira el `.zip` del programa por su nombre |
 | La versión en PowerShell no sincroniza en los dos sentidos | Los sincronizadores antiguos no miraban `copia.md` ni guardaban versiones |
+| En la versión en PowerShell la reserva es obligatoria y siempre tiene hora de fin | Un olvido no deja el proyecto bloqueado para los demás |
 | Los hilos se guardan en cada equipo, por tipo de conexión | Dependen del disco y de la red de ese equipo; `copia.md` viaja con el proyecto |
 | La reserva propone hora de fin | Una reserva olvidada deja a los demás equipos sin poder llevar cambios |
 | Restaurar solo cambia este equipo | Se revisa antes de llevarlo al destino, y se puede deshacer |

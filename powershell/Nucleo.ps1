@@ -84,6 +84,12 @@ function Get-ReservationOwner($config,[datetime]$now=(Get-Date)) {
     return ''
 }
 
+# Hora de fin que se propone: hoy a las 20:00, o mañana si queda menos de una hora.
+function Get-DefaultEnd([datetime]$now=(Get-Date)) {
+    $end = $now.Date.AddHours(20)
+    return $(if ($end -lt $now.AddHours(1)) { $end.AddDays(1) } else { $end })
+}
+
 # ---------- Comparar con la última copia ----------
 
 # $local y $remote: @{ Tamano; Fecha } con la fecha en segundos Unix, o nulo si no existe.

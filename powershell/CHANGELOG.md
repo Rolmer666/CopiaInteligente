@@ -2,6 +2,11 @@
 
 Tiene su propia numeración, aparte de la del programa.
 
+## [0.1.2] - 2027-01-02
+
+- Las reservas acaban solas: al elegir **Ser líder** se indica hasta cuándo, y se proponen las 20:00 de hoy. Así nadie deja un proyecto bloqueado por olvido.
+- **Cambiar hora de fin** alarga o acorta una reserva tuya, también las antiguas que no tenían hora.
+
 ## [0.1.1] - 2027-01-02
 
 - Sigue las mismas reglas que Copia inteligente: lee igual `copia.md` y no copia los mismos archivos.

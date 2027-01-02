@@ -23,7 +23,7 @@ Cada proyecto debe llamarse igual aquí y en el NAS, también en mayúsculas y m
 ## Subir
 
 1. El primer panel enseña los proyectos y quién tiene reservado cada uno. Marca los que quieras y pulsa **Comparar selección**.
-2. Solo sube el equipo que tiene la reserva. Si pone «Sin líder», elige **Ser líder** y aplica. Al terminar de trabajar, elige **Liberar liderazgo** para que otro equipo pueda subir.
+2. Solo sube el equipo que tiene la reserva. Si pone «Sin líder», elige **Ser líder**, indica abajo hasta cuándo y aplica. Se proponen las 20:00 de hoy. A esa hora la reserva acaba sola y cualquier equipo puede reservarlo. Puedes alargarla con **Cambiar hora de fin** o terminarla antes con **Liberar liderazgo**. Las reservas antiguas sin hora siguen hasta que su equipo las cambie o las libere. La hora se interpreta con el reloj de cada equipo.
 3. Elige qué hacer con cada proyecto:
 
    | Acción | Nuevos | Cambiados aquí | Cambiados o borrados en el NAS, y conflictos |
