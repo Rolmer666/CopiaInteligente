@@ -149,6 +149,7 @@ public static class Todos
                     var r = Resumen.De(c);
                     if (PlanProyecto.De(p, r, copiarLoDemas) is { No: { } no }) return No(no, r);
                     foreach (var x in c.Lineas.Where(x => x.Caso is Caso.Conflicto or Caso.BorradoAqui or Caso.BorradoRemoto)) x.Accion = Accion.NoTocar;
+                    if (Remotas.NoCaben(p.Ruta, c.Lineas.Where(x => x.TocaLocal).Sum(x => x.Tamano)) is { } llena) return No(llena, r);
                     var f = s.Aplicar(c, avance: new Al(v => avance(p, v)), parar: parar);
                     return new FinProyecto(f.Subidos, f.Bajados, f.Errores, null, f.Correcto ? Resumen.Tras(c) : null);
                 }, parar);

@@ -507,6 +507,7 @@ static class Cli
 
     static int Buscar()
     {
+        if (Hay("destinos")) return BuscarEnDestinos();
         var raices = sueltos.Count > 0 ? sueltos.Select(Path.GetFullPath).ToList() : ajustes.Raices;
         if (raices.FirstOrDefault(r => !Directory.Exists(r)) is { } falta) throw new Mal($"No existe la carpeta {falta}");
         var l = Buscador.Buscar(raices, fin.Token, new Progress<int>());
@@ -515,6 +516,33 @@ static class Cli
         foreach (var (h, e) in con) Di($"{(e.Color == "Ambar" ? Ambar(e.Titulo.PadRight(18)) : !e.EnApp ? e.Titulo.PadRight(18) : Verde(e.Titulo.PadRight(18)))}{h.Ruta}  {Gris(string.Join(", ", h.Etiquetas.Select(x => x.Nombre)) + " · " + e.Texto)}");
         Di(N(l.Count, "proyecto", "proyectos") + (con.Any(x => x.e.EnApp) ? ". Para saber si los añadidos tienen cambios: copia estado --todos" : ""));
         return 0;
+    }
+
+    static int BuscarEnDestinos()
+    {
+        if (sueltos.Count > 1) throw new Mal($"Sobra «{sueltos[1]}». Si la conexión lleva espacios, ponla entre comillas.");
+        var cuales = sueltos.Count == 1 ? [Conexion(sueltos[0])] : ajustes.YaConfiguradas().Select(x => x.Cfg).ToList();
+        if (cuales.Count == 0 || !cuales[0].Definido) throw new Mal("No hay ninguna conexión configurada. Di cuál: copia buscar --destinos <conexión>");
+        var mirados = Remotas.Mirar(cuales, conexiones, fin.Token).GetAwaiter().GetResult();
+        var l = Remotas.Juntar(ajustes, mirados);
+        string dentro = ajustes.BaseParaTraer;
+        string Orden(Remota r) => $"copia anadir \"{Path.Combine(dentro, r.Nombre)}\" {string.Join(" ", r.Donde.Take(2).Select((x, i) => $"{(i == 0 ? "--destino" : "--segundo")} \"{x.Cfg.Texto}\""))} --nombre \"{r.Nombre}\" --traer";
+        var nuevas = l.Where(r => r.Aqui == null).ToList();
+        Datos(new
+        {
+            destinos = mirados.Select(m => new { conexion = m.Cfg.Texto, responde = m.Error == null, motivo = m.Error }),
+            carpetas = l.Select(r => new { nombre = r.Nombre, clase = r.Clase, conexiones = r.Donde.Select(x => x.Cfg.Texto), ultimaCopia = r.Cuando, equipo = r.Equipo, reservadoPara = r.Reserva, enEsteEquipo = r.Aqui?.Ruta, estado = r.Estado(dentro).Titulo, sePuedeTraer = r.No == null, orden = r.No == null ? Orden(r) : null }),
+        });
+        foreach (var m in mirados.Where(m => m.Error != null)) Di(Ambar($"{m.Cfg.Texto}: {m.Error}. Lo que haya allí no sale en la lista."));
+        foreach (var r in nuevas)
+        {
+            var e = r.Estado(dentro);
+            Di($"{Pinta(96, r.Nombre)}  {r.Clase} · {(e.Color == "Ambar" ? Ambar($"{e.Titulo}: {e.Texto}") : e.Texto)}{(r.Reserva == null ? "" : $" · reservado para {r.Reserva}")}");
+            if (r.No == null) Di($"  {Orden(r)}");
+        }
+        bool falla = mirados.Any(m => m.Error != null);
+        Di(nuevas.Count > 0 ? $"{N(nuevas.Count, "carpeta que no está", "carpetas que no están")} en este equipo. No se ha copiado nada." : falla ? "No hay nada nuevo en los destinos que responden." : "No hay nada nuevo en los destinos.");
+        return falla ? 3 : 0;
     }
 
     static List<DestinoCfg> Destinos(List<DestinoCfg> actuales)
@@ -530,12 +558,13 @@ static class Cli
     {
         if (sueltos.Count != 1) throw new Mal("Falta la carpeta, o sobra algo: copia anadir <carpeta>");
         string ruta = Path.GetFullPath(sueltos[0]);
-        if (!Directory.Exists(ruta)) throw new Mal($"No existe la carpeta {ruta}");
+        if (!Directory.Exists(ruta) && !Hay("traer")) throw new Mal($"No existe la carpeta {ruta}");
         string? nombre = op.GetValueOrDefault("nombre");
         if (nombre != null && (nombre.Length == 0 || Ajustes.Limpiar(nombre) != nombre)) throw new Mal("El nombre no puede empezar por punto o guion bajo ni llevar signos como / : * ?");
         if (nombre != null && ajustes.Usado(nombre, null)) throw new Mal("Ya hay otro proyecto con ese nombre. Los dos acabarían en la misma carpeta del destino.");
         var destinos = Destinos([new(), new()]);
         bool? carpeta = Hay("clase") ? EsCarpeta() : null;
+        if (Hay("traer")) return Traer(ruta, nombre ?? Ajustes.Limpiar(Path.GetFileName(Path.TrimEndingDirectorySeparator(ruta))), [.. destinos.Where(d => d.Definido)], carpeta);
         var p = ajustes.Anadir(ruta, nombre) ?? throw new Mal("Esa carpeta ya está en la lista.");
         var v = Alta.Mirar(ruta);
         if (carpeta == null && hayAlguien && !json) carpeta = PreguntarClase(p.Nombre, v);
@@ -549,6 +578,33 @@ static class Cli
         Datos(Json(p));
         Di($"{Verde(esCarpeta ? "Añadida:" : "Añadido:")} {p.Nombre}, {(esCarpeta ? "carpeta normal. Copia todo" : "proyecto")}{(p.Listo ? "" : ". Falta el destino: copia destinos --destino <conexión>")}");
         return 0;
+    }
+
+    // Añade algo que ya está en el destino y lo trae. Si la carpeta de aquí ya tiene archivos no copia nada: primero hay que ver las diferencias.
+    static int Traer(string ruta, string nombre, List<DestinoCfg> destinos, bool? carpeta)
+    {
+        if (destinos.Count == 0) throw new Mal("--traer necesita saber de dónde: --destino <conexión>");
+        var mirados = Remotas.Mirar(destinos, conexiones, fin.Token).GetAwaiter().GetResult();
+        foreach (var m in mirados.Where(m => m.Error != null)) Console.Error.WriteLine($"{m.Cfg.Texto}: {m.Error}");
+        if (mirados.All(m => m.Error != null)) throw new DestinoNoDisponible("No se ha añadido nada: no responde ningún destino.");
+        var r = Remotas.Juntar(ajustes, mirados).FirstOrDefault(x => x.Nombre.Equals(nombre, StringComparison.OrdinalIgnoreCase)) ?? throw new Mal($"No hay ninguna carpeta «{nombre}» en {string.Join(" ni en ", destinos.Select(d => d.Texto))}. Mira las que hay con: copia buscar --destinos");
+        if (carpeta != null && r.Ficha.Config != null) throw new Mal("--clase no hace falta: lo dice el copia.md del destino. Para cambiarlo, usa después: copia opciones --clase");
+        var (p, tenia) = Remotas.Anadir(ajustes, r, ruta, carpeta);
+        if (tenia)
+        {
+            Datos(new { proyecto = p.Nombre, carpeta = p.Ruta, copiado = false, motivo = "La carpeta ya tenía archivos" });
+            Di($"{Verde("Añadido:")} {p.Nombre}. La carpeta ya tenía archivos y no se ha copiado nada. Mira antes las diferencias: copia diferencias \"{p.Nombre}\"");
+            return 2;
+        }
+        FinProyecto? f = null;
+        Todos.Sincronizar([p], conexiones, ajustes.HilosDe, false, (_, _) => { }, (_, x) => f = x, fin.Token).GetAwaiter().GetResult();
+        if (f!.No == null) ajustes.Anotar(p, f.Errores.Count == 0);
+        // Una carpeta vacía en el destino no tiene nada que copiar: está al día.
+        bool bien = f.No == null ? f.Errores.Count == 0 : f.Queda?.Situacion == Situacion.AlDia;
+        Datos(new { proyecto = p.Nombre, carpeta = p.Ruta, copiado = f.No == null, motivo = f.No, traidos = f.Traidos, errores = f.Errores });
+        Di(f.No != null ? $"{(bien ? Verde("Añadido:") : Ambar("Añadido, pero sin copiar:"))} {p.Nombre}. {f.No}" : $"{(bien ? Verde("Traído:") : Rojo("Traído con errores:"))} {p.Nombre}, {Archivos(f.Traidos)} en {p.Ruta}");
+        foreach (var x in f.Errores) Di(Rojo("  " + x));
+        return bien ? 0 : 2;
     }
 
     static bool PreguntarClase(string nombre, Vistazo v)
@@ -644,7 +700,7 @@ static class Cli
     {
         var l = ajustes.YaConfiguradas().Select(x => (x.Cfg, x.Usan, Prueba: Hay("probar") ? Probar(x.Cfg) : null)).ToList();
         Datos(l.Select(x => new { conexion = x.Cfg.Texto, tipo = x.Cfg.Sigla, clase = x.Cfg.Clase, proyectos = x.Usan.Select(p => p.Nombre), contrasenaGuardada = x.Cfg.Boveda.Length > 0, prueba = x.Prueba }));
-        foreach (var x in l) Di($"{x.Cfg.Sigla,-7}{x.Cfg.Texto}\n       {Gris($"{string.Join(", ", x.Usan.Select(p => p.Nombre))}{(x.Cfg.Boveda.Length > 0 ? " · contraseña guardada" : "")}")}{(x.Prueba == null ? "" : x.Prueba == "responde" ? "\n       " + Verde("Responde") : "\n       " + Ambar(x.Prueba))}");
+        foreach (var x in l) Di($"{x.Cfg.Sigla,-7}{x.Cfg.Texto}\n       {Gris($"{(x.Usan.Count == 0 ? "todavía sin proyectos" : string.Join(", ", x.Usan.Select(p => p.Nombre)))}{(x.Cfg.Boveda.Length > 0 ? " · contraseña guardada" : "")}")}{(x.Prueba == null ? "" : x.Prueba == "responde" ? "\n       " + Verde("Responde") : "\n       " + Ambar(x.Prueba))}");
         if (l.Count == 0) Di("Todavía no hay ninguna.");
         return l.Any(x => x.Prueba is not (null or "responde")) ? 3 : 0;
     }

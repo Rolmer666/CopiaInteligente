@@ -22,12 +22,17 @@ try {
 
     & "$PSScriptRoot\empaquetar.ps1"
     $zip = "$raiz\dist\CopiaInteligente-$version.zip"
+    # La versión en PowerShell va en la misma publicación, con su propio número.
+    $zipPs = "$raiz\dist\CopiaInteligente-PowerShell-$([IO.File]::ReadAllText("$raiz\powershell\VERSION").Trim()).zip"
     [IO.File]::WriteAllText($notas, $mejoras, (New-Object Text.UTF8Encoding $false))
     git push -q origin HEAD; Confirm-Paso 'No se ha podido subir el código.'
     # Primero en borrador: los programas no la ven hasta que el .zip está entero.
-    & $gh release create "v$version" $zip --draft --title $version --notes-file $notas --target (git rev-parse HEAD); Confirm-Paso 'No se ha podido crear la versión.'
-    $publicada = & $gh release view "v$version" --json assets --jq '.assets[0].digest'
-    if ($publicada -ne "sha256:$((Get-FileHash $zip).Hash.ToLower())") { throw "El .zip subido no coincide. La $version se queda en borrador." }
+    & $gh release create "v$version" $zip $zipPs --draft --title $version --notes-file $notas --target (git rev-parse HEAD); Confirm-Paso 'No se ha podido crear la versión.'
+    $subidos = (& $gh release view "v$version" --json assets | ConvertFrom-Json).assets
+    foreach ($z in $zip, $zipPs) {
+        $publicada = ($subidos | Where-Object name -eq (Split-Path $z -Leaf)).digest
+        if ($publicada -ne "sha256:$((Get-FileHash $z).Hash.ToLower())") { throw "$(Split-Path $z -Leaf) no coincide con el subido. La $version se queda en borrador." }
+    }
     & $gh release edit "v$version" --draft=false --latest; Confirm-Paso 'No se ha podido publicar.'
 }
 finally { Pop-Location; if (Test-Path $notas) { Remove-Item $notas } }

@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.1.12] - 2027-01-02
+
+- «Buscar proyectos» mira también en los destinos: enseña qué carpetas hay allí que no estén en este equipo, si son proyecto o carpeta normal y qué equipo hizo la última copia. Se marcan, se elige dónde guardarlas y se traen de una vez, o se añaden a la lista sin copiar nada. Mirar no cambia nada.
+- Si aquí ya hay una carpeta con archivos y ese nombre, no se copia nada encima: se añade y se comparan las diferencias.
+- En un equipo nuevo basta con añadir la conexión para ver todo lo que se puede traer.
+- `copia buscar --destinos` hace lo mismo y da la orden para traer cada carpeta: `copia anadir <carpeta> --destino <conexión> --nombre <nombre> --traer`.
+- «Sincronizar todos» comprueba antes de traer que lo nuevo cabe en el disco.
+- Nueva descarga aparte, `CopiaInteligente-PowerShell`: sube proyectos a un NAS por SFTP desde equipos sin el programa. Tiene su propia numeración.
+
 ## [0.1.11] - 2027-01-01
 
 - Copias programadas: todos los proyectos o solo uno, cada día a una hora, cada varias horas o al iniciar sesión. Se eligen en la sección nueva «Copias programadas», que enseña la próxima copia, el último resultado y las últimas ejecuciones. Se pueden pausar, ejecutar ahora, cambiar y quitar.

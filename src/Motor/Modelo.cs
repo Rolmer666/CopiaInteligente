@@ -110,6 +110,8 @@ public static class Motivos
 
 // Una carpeta de _versiones: lo que se sustituyó en una copia o una restauración.
 public record VersionGuardada(string Sello, bool EnDestino, DateTime Cuando, string Equipo) { public DateTime Caduca => Cuando + Sincronizador.Conservar; }
+// Una carpeta de un destino. Con Hay y sin Config, su copia.md no se puede leer o no es del programa.
+public record FichaRemota(string Nombre, bool Hay, Configuracion? Config, string[]? Ultima);
 public record ArchivoGuardado(Entrada Guardado, Entrada? Actual, bool Igual);
 
 public class Resultado

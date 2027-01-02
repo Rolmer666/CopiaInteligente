@@ -269,7 +269,45 @@ public class Sincronizador(string nombre, string carpetaLocal, IAlmacen remoto, 
     public static List<string[]> Historial(string carpetaLocal)
     {
         string f = Path.Combine(carpetaLocal, Exclusiones.Ficha);
-        return File.Exists(f) ? [.. Fichas.LeerHistorial(File.ReadAllText(f)).Select(l => l.Trim('|', ' ').Split(" | ").Select(c => c.Trim(' ', '`')).ToArray()).Where(c => c.Length == 13)] : [];
+        return File.Exists(f) ? LeerHistorial(File.ReadAllText(f)) : [];
+    }
+    static List<string[]> LeerHistorial(string texto) => [.. Fichas.LeerHistorial(texto).Select(l => l.Trim('|', ' ').Split(" | ").Select(c => c.Trim(' ', '`')).ToArray()).Where(c => c.Length == 13)];
+
+    // ---------- Lo que hay en un destino ----------
+
+    // Las carpetas de un destino, sin las del programa ni las del servidor. Solo lee nombres y cada copia.md.
+    public static (string? Id, List<FichaRemota> Hay) Inventario(IAlmacen a, CancellationToken parar = default)
+    {
+        a.Comprobar();
+        var nombres = a.Subcarpetas("").Where(n => n[0] is not ('_' or '.' or '@' or '#' or '$') && n is not ("System Volume Information" or "lost+found")
+            && n.IndexOfAny(Path.GetInvalidFileNameChars()) < 0 && !n.EndsWith('.') && !n.EndsWith(' ')).Order(StringComparer.CurrentCultureIgnoreCase).ToList();
+        var hay = new FichaRemota[nombres.Count];
+        Parallel.For(0, nombres.Count, new ParallelOptions { MaxDegreeOfParallelism = 6, CancellationToken = parar }, i =>
+        {
+            string f = nombres[i] + "/" + Exclusiones.Ficha;
+            try
+            {
+                string? t = a.Info(f) == null ? null : LeerTexto(a, f);
+                var c = t == null ? null : Configuracion.Leer(t);
+                hay[i] = new(nombres[i], t != null, c, c == null ? null : LeerHistorial(t!).FirstOrDefault());
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException && ex is not DestinoNoDisponible) { hay[i] = new(nombres[i], true, null, null); }
+        });
+        return (IdAlmacen(a), [.. hay]);
+    }
+
+    // Cuánto se traería de una carpeta del destino.
+    public static (int Archivos, long Bytes) Medir(IAlmacen a, string nombre, Configuracion? c, CancellationToken parar = default)
+    {
+        var l = a.Listar(nombre, (c is { Carpeta: false } ? Exclusiones.Iniciales : Exclusiones.Ninguna).Con(c?.Excluir ?? []), parar).Archivos.Values;
+        return (l.Count, l.Sum(x => x.Tamano));
+    }
+
+    // Al empezar en una carpeta vacía: lo recordado de otra época haría pasar por borrado todo lo que falta.
+    public static void Olvidar(string carpetaLocal, string nombre, string id, string carpetaDatos)
+    {
+        string f = Path.Combine(carpetaDatos, RutaEstado(carpetaLocal, nombre, id));
+        if (File.Exists(f)) File.Delete(f);
     }
 
     // ---------- Versiones ----------
@@ -566,10 +604,11 @@ public class Sincronizador(string nombre, string carpetaLocal, IAlmacen remoto, 
 
     // ---------- Estado común ----------
 
-    string? IdAlmacen()
+    string? IdAlmacen() => IdAlmacen(remoto);
+    static string? IdAlmacen(IAlmacen a)
     {
-        if (remoto.Info(Control + "/id.txt") == null) return null;
-        return Guid.TryParse(LeerTexto(remoto, Control + "/id.txt").Trim(), out var g) ? g.ToString("N") : throw new IOException("El identificador del destino está dañado.");
+        if (a.Info(Control + "/id.txt") == null) return null;
+        return Guid.TryParse(LeerTexto(a, Control + "/id.txt").Trim(), out var g) ? g.ToString("N") : throw new IOException("El identificador del destino está dañado.");
     }
 
     string CrearId()
@@ -579,7 +618,8 @@ public class Sincronizador(string nombre, string carpetaLocal, IAlmacen remoto, 
     }
 
     // Una clave por carpeta local, proyecto y almacenamiento: cambiar cualquiera empieza de cero.
-    string RutaEstado(string id) => "estado/" + Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes($"{Path.GetFullPath(carpetaLocal).ToLowerInvariant()}|{proyecto.ToLowerInvariant()}|{id}")))[..32] + ".json";
+    string RutaEstado(string id) => RutaEstado(carpetaLocal, proyecto, id);
+    static string RutaEstado(string carpetaLocal, string proyecto, string id) => "estado/" + Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes($"{Path.GetFullPath(carpetaLocal).ToLowerInvariant()}|{proyecto.ToLowerInvariant()}|{id}")))[..32] + ".json";
 
     Estado CargarEstado(string? id, List<string> avisos)
     {

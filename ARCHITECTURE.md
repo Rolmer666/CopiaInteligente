@@ -18,6 +18,8 @@ Lo que hacen las dos va en `Motor` o en `Comun`, nunca repetido. Las órdenes y 
 
 **Copias programadas** (`Programacion.cs`): el horario es una tarea de Windows en la carpeta `Copia inteligente`, que se maneja por COM (`Schedule.Service`). A su hora, Windows abre `CopiaInteligente.exe --programada [ruta]`, que copia sin ventana con `Todos.Sincronizar`, anota el resultado en `datos/programadas.json` y avisa si hay algo que revisar. `datos/programada.lock` evita que dos coincidan. Cada copia del programa solo ve sus tareas y las que apuntan a un `.exe` que ya no existe.
 
+**Carpetas de los destinos** (`Remotas.cs`): `Sincronizador.Inventario` lista las carpetas de un destino y lee su `copia.md`, sin las del programa (`_`) ni las del servidor (`@`, `#`, `.`, `$`). `Remotas.Juntar` las cruza con la lista de este equipo y `Remotas.Anadir` deja una en la lista. La copia la hace `Todos.Sincronizar`.
+
 ## Recorrido de una sincronización
 
 1. `Conexiones.Abrir` prueba los destinos por prioridad. Una huella SFTP cambiada detiene todo: no pasa al segundo destino.

@@ -43,6 +43,7 @@ try {
     # Se guardan las tres últimas versiones.
     Get-ChildItem "$raiz\dist\CopiaInteligente-*.zip" | Where-Object { $_.BaseName -match '^CopiaInteligente-\d+\.\d+\.\d+$' } |
         Sort-Object { [version]($_.BaseName -replace '^CopiaInteligente-') } -Descending | Select-Object -Skip 3 | ForEach-Object { Remove-Item $_.FullName; "Quitada: $($_.Name)" }
+    & "$PSScriptRoot\empaquetar-powershell.ps1"
     "$zip | $([math]::Round((Get-Item $zip).Length / 1MB)) MB | SHA-256 $((Get-FileHash $zip).Hash)"
 }
 finally { Remove-Item $temporal -Recurse -Force }

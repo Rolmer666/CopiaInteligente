@@ -4,8 +4,9 @@ Solo con carpetas de prueba, nunca con proyectos reales. Los comandos están en 
 
 ## Automáticas
 
-- **Motor:** 120 comprobaciones en unos 35 s; en dos partes a la vez (`--parte 1/2` y `--parte 2/2`), unos 20 s. Casi todas se repiten en carpeta y en SFTP, contra un servidor local que se crea y se cierra solo. Las de SFTP necesitan Git para Windows (`sftp-server.exe`); si falta, se omiten y se avisa.
-- **Línea de comandos:** 155 comprobaciones en unos 30 s sobre el `copia.exe` publicado, con ajustes propios en una carpeta temporal: `Motor.Pruebas.exe --cli <ruta de copia.exe>`. Incluye SFTP, códigos de salida y ausencia de contraseñas en claro. Lo que se pregunta a una persona en la terminal no se prueba.
+- **Motor:** 124 comprobaciones en unos 35 s; en dos partes a la vez (`--parte 1/2` y `--parte 2/2`), unos 20 s. Casi todas se repiten en carpeta y en SFTP, contra un servidor local que se crea y se cierra solo. Las de SFTP necesitan Git para Windows (`sftp-server.exe`); si falta, se omiten y se avisa.
+- **Línea de comandos:** 173 comprobaciones en unos 45 s sobre el `copia.exe` publicado, con ajustes propios en una carpeta temporal: `Motor.Pruebas.exe --cli <ruta de copia.exe>`. Incluye SFTP, códigos de salida y ausencia de contraseñas en claro. Lo que se pregunta a una persona en la terminal no se prueba.
+- **PowerShell:** 77 comprobaciones. `powershell\pruebas\Probar.ps1` compara las reglas con el código del motor en 2 s. Con `-Servidor <Motor.Pruebas.exe>` y `-Parte nuevo`, `cambios`, `bloqueo`, `flujo` (con ventanas) o `aplicacion` (con `-Copia <copia.exe>`), sube a un SFTP local: cada parte tarda entre 30 y 50 s y se pueden lanzar a la vez. `-Capturas <carpeta>` prueba la ventana de acciones. Necesita WinSCP. Sin probar: un NAS real, una sesión guardada de WinSCP y el lanzador `Subir.bat`.
 - **Copias programadas:** 42 comprobaciones en unos 30 s: `Motor.Pruebas.exe --programadas <ruta de copia.exe>`, con `CopiaInteligente.exe` al lado. Crea tareas de Windows para una copia temporal del programa, hace que Windows lance una y las quita. Enseña un aviso de verdad durante un momento.
 - **Pantallas:** el `.exe` se maneja solo y deja capturas y un `.txt`. Usa ajustes temporales, no los tuyos.
 
@@ -14,6 +15,7 @@ Solo con carpetas de prueba, nunca con proyectos reales. Los comandos están en 
 | `--flujo <resultados> [puerto carpetaSftp]` | Añadir, destinos, prioridad, copia, recomendación, historial, opciones, hilos, comparar y sincronizar todos, conexiones compartidas, ajustes cambiados desde fuera, manual, huella y contraseña. SFTP: abre antes `Motor.Pruebas.exe --servidor`, que escribe el puerto y una contraseña de un solo uso; pásala en la variable `CI_CLAVE` |
 | `--carpetas <resultados>` | Añadir proyectos y carpetas normales, filtros, comparar por contenido y opciones de una carpeta normal |
 | `--buscar <carpeta> <resultados>` | Búsqueda de proyectos e iconos. Si la carpeta contiene un archivo `.prueba`, también copia y cambia los proyectos que encuentra, para comprobar sus estados: no lo pongas nunca en una carpeta real |
+| `--destinos <resultados>` | Añadir una conexión suelta, mirar en los destinos, uno que falla, traer varias carpetas, una que ya existía y volver a traer una borrada |
 | `--sincronizar <resultados>` | Pantallas de comparación y de copia, con la demostración |
 | `--bloque <resultados>` | Decidir en bloque, marcas, filtro, deshacer, ventana mínima y tema |
 | `--programadas <resultados>` | Programar, sustituir, pausar, cambiar y quitar copias, su resultado y los avisos. Crea tareas de Windows y las quita |

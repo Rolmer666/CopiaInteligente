@@ -12,6 +12,8 @@ El horario de las copias programadas no está ahí, sino en el Programador de ta
 | `Proyectos[].Nombre` | Carpeta en el destino. Debe coincidir en todos los equipos |
 | `Proyectos[].Ruta` | Carpeta en este equipo |
 | `Proyectos[].Destinos` | Dos, por orden de prioridad |
+| `Sueltas` | Conexiones añadidas para mirar qué hay en ellas, aunque no las use ningún proyecto |
+| `TraerA` | Dónde se guardó lo último que se trajo de los destinos. Sin valor, donde estén la mayoría de los proyectos |
 | `Tema` | `windows`, `claro` u `oscuro`. Hasta la 0.1.8 era `Claro`, que se sigue leyendo |
 | `Hilos` | Archivos que se copian a la vez por tipo de conexión (`local`, `smb`, `sftp`). Sin valor, el recomendado |
 

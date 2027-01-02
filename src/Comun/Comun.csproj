@@ -3,7 +3,7 @@
     <TargetFramework>net10.0-windows</TargetFramework>
     <RootNamespace>CopiaInteligente</RootNamespace>
     <AssemblyName>CopiaInteligente.Comun</AssemblyName>
-    <Version>0.1.11</Version>
+    <Version>0.1.12</Version>
     <DebugType>none</DebugType>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>

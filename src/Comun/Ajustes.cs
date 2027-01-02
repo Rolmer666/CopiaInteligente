@@ -65,6 +65,12 @@ public class Ajustes
 {
     public List<string> Raices { get; set; } = [];
     public List<ProyectoCfg> Proyectos { get; set; } = [];
+    // Conexiones que aún no usa ningún proyecto: para mirar qué hay en ellas.
+    public List<DestinoCfg> Sueltas { get; set; } = [];
+    // Dónde se guarda lo que se trae de los destinos.
+    public string TraerA { get; set; } = "";
+    [JsonIgnore] public string BaseParaTraer => TraerA.Length > 0 ? TraerA : Proyectos.Select(p => Path.GetDirectoryName(p.Ruta)).OfType<string>().GroupBy(x => x, StringComparer.OrdinalIgnoreCase).OrderByDescending(g => g.Count()).FirstOrDefault()?.Key
+        ?? Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
     // windows, claro u oscuro.
     public string Tema { get; set; } = "windows";
     // Hasta la 0.1.8. Solo se lee, para conservar lo elegido.
@@ -78,20 +84,21 @@ public class Ajustes
 
     // ---------- Conexiones ----------
 
-    public List<(DestinoCfg Cfg, List<ProyectoCfg> Usan)> YaConfiguradas() => [.. Proyectos.SelectMany(p => p.Destinos.Where(d => d.Definido).Select(d => (d, p)))
-        .GroupBy(x => x.d.Identidad).Select(g => (g.Select(x => x.d).OrderByDescending(d => d.Boveda.Length > 0).First(), g.Select(x => x.p).Distinct().ToList()))];
+    public List<(DestinoCfg Cfg, List<ProyectoCfg> Usan)> YaConfiguradas() => [.. Proyectos.SelectMany(p => p.Destinos.Where(d => d.Definido).Select(d => (d, p: (ProyectoCfg?)p))).Concat(Sueltas.Select(d => (d, p: (ProyectoCfg?)null)))
+        .GroupBy(x => x.d.Identidad).Select(g => (g.Select(x => x.d).OrderByDescending(d => d.Boveda.Length > 0).First(), g.Select(x => x.p).OfType<ProyectoCfg>().Distinct().ToList()))];
+    IEnumerable<DestinoCfg> TodosLosDestinos => Proyectos.SelectMany(p => p.Destinos).Concat(Sueltas);
     // Una conexión escrita de nuevo con un servidor y usuario conocidos hereda su huella y su contraseña.
     public void Completar(DestinoCfg d)
     {
         if (d.Tipo != "sftp" || (d.Huella != null && d.Boveda.Length > 0)) return;
-        if (Proyectos.SelectMany(p => p.Destinos).Where(x => x.Tipo == "sftp" && x.Cuenta == d.Cuenta).OrderByDescending(x => x.Boveda.Length > 0).FirstOrDefault() is not { } otra) return;
+        if (TodosLosDestinos.Where(x => x.Tipo == "sftp" && x.Cuenta == d.Cuenta).OrderByDescending(x => x.Boveda.Length > 0).FirstOrDefault() is not { } otra) return;
         d.Huella ??= otra.Huella;
         if (d.Boveda.Length == 0) d.Boveda = otra.Boveda;
     }
     // Lo confirmado para un servidor vale en todos los proyectos que lo usan con la misma cuenta.
     public void Propagar(DestinoCfg d)
     {
-        foreach (var x in Proyectos.SelectMany(p => p.Destinos).Where(x => x != d && x.Tipo == "sftp" && x.Cuenta == d.Cuenta)) { x.Huella = d.Huella; if (d.Boveda.Length > 0) x.Boveda = d.Boveda; }
+        foreach (var x in TodosLosDestinos.Where(x => x != d && x.Tipo == "sftp" && x.Cuenta == d.Cuenta)) { x.Huella = d.Huella; if (d.Boveda.Length > 0) x.Boveda = d.Boveda; }
     }
     // Un servidor recién confirmado: se guarda sin perder lo que haya cambiado el otro programa.
     public void Confirmar(DestinoCfg d)
@@ -102,7 +109,7 @@ public class Ajustes
         Propagar(d);
         Guardar();
     }
-    public void CambiarEnTodos(string identidad, DestinoCfg nueva) { foreach (var x in Proyectos.SelectMany(p => p.Destinos).Where(x => x.Definido && x.Identidad == identidad)) x.Tomar(nueva); }
+    public void CambiarEnTodos(string identidad, DestinoCfg nueva) { foreach (var x in TodosLosDestinos.Where(x => x.Definido && x.Identidad == identidad)) x.Tomar(nueva); }
 
     // Anota la última copia sin perder lo que haya cambiado el otro programa.
     public void Anotar(ProyectoCfg p, bool bien)
@@ -136,7 +143,7 @@ public class Ajustes
         if (n == null) return false;
         visto = t;
         n.PonerTema();
-        (Raices, Tema, Hilos) = (n.Raices, n.Tema, n.Hilos ?? []);
+        (Raices, Tema, Hilos, Sueltas, TraerA) = (n.Raices, n.Tema, n.Hilos ?? [], n.Sueltas ?? [], n.TraerA ?? "");
         var nuevos = new List<ProyectoCfg>();
         foreach (var x in n.Proyectos)
         {
@@ -181,6 +188,8 @@ public class Ajustes
             a.visto = texto;
             a.PonerTema();
             a.Hilos ??= [];
+            a.Sueltas ??= [];
+            a.TraerA ??= "";
             foreach (var p in a.Proyectos) while (p.Destinos.Count < 2) p.Destinos.Add(new());
             return a;
         }
@@ -261,8 +270,7 @@ public class Conexiones(Func<DestinoCfg, bool, (string clave, bool recordar)?> p
     {
         if (d.Tipo == "carpeta")
         {
-            string a = Barra(d.Carpeta), b = Barra(proyecto);
-            if (a.StartsWith(b, StringComparison.OrdinalIgnoreCase) || b.StartsWith(a, StringComparison.OrdinalIgnoreCase)) throw new IOException("El destino y el proyecto no pueden estar uno dentro del otro.");
+            if (Anidados(d, proyecto)) throw new IOException("El destino y el proyecto no pueden estar uno dentro del otro.");
             var c = new Carpeta(d.Carpeta, d.Nombre);
             // Una carpeta de red apagada puede tardar mucho en responder.
             var t = Task.Run(c.Comprobar);
@@ -310,5 +318,11 @@ public class Conexiones(Func<DestinoCfg, bool, (string clave, bool recordar)?> p
         }
     }
 
+    public static bool Anidados(DestinoCfg d, string proyecto)
+    {
+        if (d.Tipo != "carpeta") return false;
+        string a = Barra(d.Carpeta), b = Barra(proyecto);
+        return a.StartsWith(b, StringComparison.OrdinalIgnoreCase) || b.StartsWith(a, StringComparison.OrdinalIgnoreCase);
+    }
     static string Barra(string r) => Path.TrimEndingDirectorySeparator(Path.GetFullPath(r)) + "\\";
 }

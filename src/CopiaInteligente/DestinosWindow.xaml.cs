@@ -60,8 +60,10 @@ public class DestinoVista : INotifyPropertyChanged
     public int Tipo { get => elegida.Tipo; set => Elegida = value == 0 ? Opciones[0] : Opciones.Last(o => o.Tipo == value && o.Cfg == null); }
     public void Cambiar() { cambia = true; resultado = ""; Avisar(null); }
 
-    public string Titulo => $"Prioridad {puesto}";
-    public string Papel => puesto == 1 ? "Se usa siempre que responda" : "De reserva: se usa si la 1 no responde";
+    // Una conexión sin proyecto, para mirar qué hay en ella.
+    public bool Suelta { get; init; }
+    public string Titulo => Suelta ? "Conexión nueva" : $"Prioridad {puesto}";
+    public string Papel => Suelta ? "La misma que usan tus otros equipos" : puesto == 1 ? "Se usa siempre que responda" : "De reserva: se usa si la 1 no responde";
     int puesto = 1;
     public int Puesto { get => puesto; set { puesto = value; Avisar(null); } }
     public Tono Tono => elegida.Tipo == 0 ? Tono.Neutro : DestinoFila.De(puesto);
@@ -127,6 +129,32 @@ public partial class DestinosWindow : Window
         Colocar();
     }
 
+    // Solo la conexión: se guarda para mirar qué hay en ella, sin ser de ningún proyecto.
+    public DestinosWindow(Ajustes a, Conexiones c) : this(new ProyectoCfg { Nombre = "Conexión", Ruta = Ajustes.Carpeta }, a, c)
+    {
+        suelta = true;
+        Title = "Añadir conexión";
+        Width = 520;
+        A = new(new(), a, proyecto) { Suelta = true, Tipo = 1 };
+        Uno.Content = A;
+        foreach (var x in new UIElement[] { PanelNombre, NotaNombre, Dos, BotonCambio }) x.Visibility = Visibility.Collapsed;
+        Hueco.Width = ColDos.Width = new(0);
+        NotaFinal.Text = "Al guardar se mira qué hay en ella. No se copia ni se cambia nada.";
+    }
+    readonly bool suelta;
+
+    string? GuardarSuelta()
+    {
+        var (d, error) = A.Leer();
+        if (d == null) return error;
+        if (!d.Definido) return "Elige un tipo de conexión.";
+        ajustes.Releer();
+        if (ajustes.YaConfiguradas().All(x => x.Cfg.Identidad != d.Identidad)) ajustes.Sueltas.Add(d);
+        if (d.Tipo == "sftp" && d.Huella != null) ajustes.Propagar(d);
+        ajustes.Guardar();
+        return null;
+    }
+
     void CambiarDatos(object s, RoutedEventArgs e) => ((DestinoVista)((FrameworkElement)s).DataContext).Cambiar();
 
     void Colocar() { (A.Puesto, B.Puesto) = (1, 2); Uno.Content = A; Dos.Content = B; }
@@ -171,6 +199,7 @@ public partial class DestinosWindow : Window
 
     public string? Aplicar()
     {
+        if (suelta) return GuardarSuelta();
         string nombre = Nombre.Text.Trim();
         if (nombre.Length == 0 || Ajustes.Limpiar(nombre) != nombre) return "El nombre no puede estar vacío, empezar por punto o guion bajo ni llevar signos como / : * ?";
         if (ajustes.Usado(nombre, proyecto)) return "Ya hay otro proyecto con ese nombre. Los dos acabarían en la misma carpeta del destino.";

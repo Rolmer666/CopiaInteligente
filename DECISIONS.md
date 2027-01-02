@@ -50,6 +50,12 @@ Todas del 2026-12-31. «Usuario» indica que la tomó quien encarga el programa;
 | «Sincronizar todos» no toca los proyectos con conflictos, ni aunque `copia.md` diga que gana la prioridad | Una sola confirmación para muchos proyectos no basta para decidir qué versión se pierde. Se puede elegir copiar lo demás |
 | «Sincronizar todos» va de uno en uno y vuelve a comparar antes de cada copia | Puede haber cambios desde que se aceptó. Un fallo no para a los demás |
 | El estado en «Buscar proyectos» no se consulta al destino | Buscar tiene que ser inmediato. Hasta comparar solo se dice cuándo fue la última copia |
+| Lo que hay en los destinos se mira solo al pulsar el botón | Abrir el programa sigue siendo inmediato y no pide contraseñas |
+| Al traer a una carpeta vacía se olvida el estado común de esa ruta | Si el proyecto estuvo ahí antes, lo que falta pasaría por borrado y no se traería |
+| Una carpeta del destino sin `copia.md` se trae como carpeta normal | No se sabe qué es: así no se queda nada fuera sin decirlo |
+| La misma carpeta en dos destinos es una línea, con el más reciente como prioridad 1 | Se trae siempre lo último |
+| La versión en PowerShell vive en `powershell/`, con número propio y su `.zip` en la misma publicación | Sus reglas se cambian junto a las del motor, y el actualizador solo mira el `.zip` del programa por su nombre |
+| La versión en PowerShell no sincroniza en los dos sentidos | Los sincronizadores antiguos no miraban `copia.md` ni guardaban versiones |
 | Los hilos se guardan en cada equipo, por tipo de conexión | Dependen del disco y de la red de ese equipo; `copia.md` viaja con el proyecto |
 | La reserva propone hora de fin | Una reserva olvidada deja a los demás equipos sin poder llevar cambios |
 | Restaurar solo cambia este equipo | Se revisa antes de llevarlo al destino, y se puede deshacer |

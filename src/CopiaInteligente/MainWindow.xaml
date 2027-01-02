@@ -79,7 +79,11 @@
       </DockPanel>
       <DockPanel x:Name="VistaBuscar" Visibility="Collapsed">
         <TextBlock DockPanel.Dock="Top" Text="Buscar proyectos" FontSize="26" FontWeight="SemiBold"/>
-        <TextBlock DockPanel.Dock="Top" Text="Elige en qué carpetas mirar. Solo se leen nombres y fechas; nada se copia ni se modifica." Style="{StaticResource Sub}" Margin="0,4,0,12"/>
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,10,0,4">
+          <RadioButton x:Name="DondeEquipo" GroupName="donde" Style="{StaticResource Filtro}" Background="{DynamicResource ControlFillColorDefaultBrush}" BorderBrush="#80000000" Content="En este equipo" IsChecked="True" Checked="CambiarDonde"/>
+          <RadioButton x:Name="DondeDestinos" GroupName="donde" Style="{StaticResource Filtro}" Background="{DynamicResource ControlFillColorDefaultBrush}" BorderBrush="#80000000" Content="En los destinos" Checked="CambiarDonde"/></StackPanel>
+        <Grid><DockPanel x:Name="PanelEquipo">
+        <TextBlock DockPanel.Dock="Top" Text="Elige en qué carpetas mirar. Solo se leen nombres y fechas; nada se copia ni se modifica." Style="{StaticResource Sub}" Margin="0,0,0,10"/>
         <Border DockPanel.Dock="Top" Style="{StaticResource Card}"><StackPanel>
           <ItemsControl x:Name="ListaRaices"><ItemsControl.ItemTemplate><DataTemplate>
             <DockPanel Margin="0,0,0,8"><Button DockPanel.Dock="Right" Content="Quitar" Padding="12,4" Click="QuitarRaiz"/><TextBlock Text="{Binding}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/></DockPanel>
@@ -107,6 +111,44 @@
               <Border Grid.Column="3" Visibility="{Binding VerBoton}" Style="{StaticResource Caja}" Background="{Binding Tono.Fondo}" BorderBrush="{Binding Tono.Marco}" Padding="12,6" VerticalAlignment="Center" ToolTip="{Binding Estado.Texto}"><StackPanel><TextBlock Text="{Binding Estado.Titulo}" FontWeight="SemiBold"/><TextBlock Text="{Binding Estado.Texto}" FontSize="12" TextWrapping="Wrap" MaxHeight="34" TextTrimming="CharacterEllipsis"/></StackPanel></Border>
               <Button Grid.Column="4" Content="{Binding Boton}" Visibility="{Binding VerBoton}" HorizontalAlignment="Stretch" Margin="12,0,0,0" VerticalAlignment="Center" Click="PulsarHallazgo"/>
             </Grid></DockPanel></Border></StackPanel></DataTemplate></ListBox.ItemTemplate></ListBox>
+        </DockPanel>
+        <DockPanel x:Name="PanelDestinos" Visibility="Collapsed">
+        <TextBlock DockPanel.Dock="Top" Text="Mira qué hay en tus destinos que todavía no tienes aquí. Mirar no copia ni cambia nada." Style="{StaticResource Sub}" Margin="0,0,0,10"/>
+        <Border DockPanel.Dock="Top" Style="{StaticResource Card}"><StackPanel>
+          <StackPanel x:Name="SinConexiones" Margin="0,0,0,10"><TextBlock Text="Este equipo todavía no tiene ninguna conexión" FontWeight="SemiBold"/><TextBlock Text="Añade la que usan tus otros equipos y podrás traer de una vez lo que haya en ella." Style="{StaticResource Sub}" Margin="0,2,0,0"/></StackPanel>
+          <ScrollViewer MaxHeight="150" VerticalScrollBarVisibility="Auto" Focusable="False"><ItemsControl x:Name="ListaConexiones" Focusable="False"><ItemsControl.ItemTemplate><DataTemplate>
+            <DockPanel Margin="0,0,0,8">
+              <CheckBox IsChecked="{Binding Elegida, Mode=OneTime}" IsEnabled="{Binding Libre}" Click="ElegirConexion" MinWidth="0" Width="28" VerticalAlignment="Center" AutomationProperties.Name="{Binding Nombre}"/>
+              <Button DockPanel.Dock="Right" Content="Quitar" Padding="12,4" Margin="8,0,0,0" Visibility="{Binding VerQuitar}" Click="QuitarConexion" ToolTip="La quita de esta lista. No borra nada en ella"/>
+              <Border DockPanel.Dock="Right" Style="{StaticResource Caja}" Background="{Binding Tono.Fondo}" BorderBrush="{Binding Tono.Marco}" Visibility="{Binding VerEstado}" Padding="10,3" VerticalAlignment="Center"><TextBlock Text="{Binding Estado}" FontSize="12"/></Border>
+              <Border Style="{StaticResource Caja}" Background="{DynamicResource SolidBackgroundFillColorBaseBrush}" BorderBrush="{DynamicResource TextFillColorSecondaryBrush}" Width="52" Height="24" Margin="0,0,10,0" VerticalAlignment="Center"><TextBlock Text="{Binding Sigla}" FontSize="12" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+              <StackPanel VerticalAlignment="Center"><TextBlock Text="{Binding Nombre}" ToolTip="{Binding Nombre}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/><TextBlock Text="{Binding Detalle}" Style="{StaticResource Sub}"/></StackPanel></DockPanel>
+          </DataTemplate></ItemsControl.ItemTemplate></ItemsControl></ScrollViewer>
+          <StackPanel Orientation="Horizontal"><Button x:Name="BotonConexion" Content="Añadir conexión…" Click="AnadirConexion" Margin="0,0,8,0"/>
+            <Button x:Name="BotonMirar" Content="Mirar en los destinos" Click="Mirar" Background="{DynamicResource AccentFillColorDefaultBrush}" Foreground="{DynamicResource TextOnAccentFillColorPrimaryBrush}"/></StackPanel>
+        </StackPanel></Border>
+        <DockPanel DockPanel.Dock="Bottom" Margin="0,10,0,0"><Button x:Name="BotonTraer" DockPanel.Dock="Right" Content="Traer las marcadas…" IsEnabled="False" Click="TraerMarcadas" Background="{DynamicResource AccentFillColorDefaultBrush}" Foreground="{DynamicResource TextOnAccentFillColorPrimaryBrush}"/><Button x:Name="BotonTodasRem" DockPanel.Dock="Right" Content="Todas" IsEnabled="False" Margin="0,0,8,0" Click="MarcarTodasRemotas"/>
+          <TextBlock x:Name="EstadoRem" AutomationProperties.LiveSetting="Polite" Text="Todavía no se ha mirado." Style="{StaticResource Sub}" VerticalAlignment="Center"/></DockPanel>
+        <ItemsControl DockPanel.Dock="Top" x:Name="FiltrosRem" Focusable="False" Margin="0,0,0,6"><ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel><ItemsControl.ItemTemplate><DataTemplate>
+          <RadioButton GroupName="remotas" Style="{StaticResource Filtro}" Background="{Binding Tono.Fondo}" BorderBrush="{Binding Tono.Marco}" Content="{Binding Texto}" IsChecked="{Binding Activo, Mode=OneTime}" Checked="FiltrarRemotas"/></DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+        <Border DockPanel.Dock="Top" x:Name="CajaFallan" Style="{StaticResource Panel}" Background="#34DC4646" BorderBrush="#842A2A" Padding="14,8" Margin="0,0,14,8" Visibility="Collapsed"><TextBlock x:Name="TextoFallan" TextWrapping="Wrap"/></Border>
+        <Border DockPanel.Dock="Top" x:Name="NadaNuevo" Style="{StaticResource Panel}" Background="#342E9E4F" BorderBrush="#1B5E2F" Padding="14,8" Margin="0,0,14,8" Visibility="Collapsed"><StackPanel><TextBlock Text="No hay nada nuevo" FontWeight="SemiBold"/><TextBlock x:Name="TextoNada" TextWrapping="Wrap"/></StackPanel></Border>
+        <ListBox x:Name="ListaRemotas" BorderThickness="0" Background="Transparent" Padding="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="Carpetas de los destinos">
+          <ListBox.ItemContainerStyle><Style TargetType="ListBoxItem"><Setter Property="Focusable" Value="False"/><Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}"/>
+            <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem"><ContentPresenter Margin="0,0,14,6"/></ControlTemplate></Setter.Value></Setter></Style></ListBox.ItemContainerStyle>
+          <ListBox.ItemTemplate><DataTemplate>
+            <StackPanel><StackPanel Orientation="Horizontal" Visibility="{Binding VerGrupo}" Margin="0,8,0,8"><TextBlock Text="{Binding Grupo}" FontSize="15" FontWeight="SemiBold"/><TextBlock Text="{Binding Cuantos}" Style="{StaticResource Sub}" VerticalAlignment="Bottom" Margin="8,0,0,1"/></StackPanel>
+            <Border Style="{StaticResource Caja}" BorderBrush="#80000000"><Grid Margin="12,8">
+              <Grid.ColumnDefinitions><ColumnDefinition Width="28"/><ColumnDefinition Width="54"/><ColumnDefinition/><ColumnDefinition Width="280"/><ColumnDefinition Width="122"/></Grid.ColumnDefinitions>
+              <CheckBox IsChecked="{Binding Marcada}" Click="MarcarRemota" Visibility="{Binding VerCasilla}" VerticalAlignment="Center" MinWidth="0" Width="28" AutomationProperties.Name="{Binding Nombre}"/>
+              <local:Emblema Grid.Column="1" Width="42" Height="42" HorizontalAlignment="Left" Ruta="{Binding Ruta}" Nombre="{Binding Nombre}"/>
+              <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="0,0,12,0"><TextBlock Text="{Binding Nombre}" ToolTip="{Binding Nombre}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                <WrapPanel><Border Style="{StaticResource Caja}" BorderBrush="#80000000" Padding="6,1" Margin="0,4,6,0"><TextBlock Text="{Binding Clase}" FontSize="11"/></Border><Border Visibility="{Binding VerReserva}" Style="{StaticResource Caja}" Background="#34D78C14" BorderBrush="#81540C" Padding="6,1" Margin="0,4,6,0"><TextBlock Text="{Binding Reserva}" FontSize="11"/></Border></WrapPanel>
+                <TextBlock Text="{Binding Donde}" ToolTip="{Binding Donde}" FontSize="12" Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" Margin="0,4,0,0"/></StackPanel>
+              <Border Grid.Column="3" Style="{StaticResource Caja}" Background="{Binding Tono.Fondo}" BorderBrush="{Binding Tono.Marco}" Padding="12,6" VerticalAlignment="Center" ToolTip="{Binding Estado.Texto}"><StackPanel><TextBlock Text="{Binding Estado.Titulo}" FontWeight="SemiBold"/><TextBlock Text="{Binding Estado.Texto}" FontSize="12" TextWrapping="Wrap" MaxHeight="34" TextTrimming="CharacterEllipsis"/></StackPanel></Border>
+              <Button Grid.Column="4" Content="{Binding Boton}" Visibility="{Binding VerBoton}" HorizontalAlignment="Stretch" Margin="12,0,0,0" VerticalAlignment="Center" Click="PulsarRemota"/>
+            </Grid></Border></StackPanel></DataTemplate></ListBox.ItemTemplate></ListBox>
+        </DockPanel></Grid>
       </DockPanel>
       <DockPanel x:Name="VistaHist" Visibility="Collapsed">
         <TextBlock DockPanel.Dock="Top" Text="Historial y versiones" FontSize="26" FontWeight="SemiBold"/>

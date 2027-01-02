@@ -2,7 +2,7 @@
 
 Programa portable de Windows que mantiene iguales tus proyectos y carpetas en varios equipos, a través de una carpeta, una carpeta compartida (SMB) o un servidor SFTP. Enseña las diferencias, recomienda qué hacer y no cambia nada hasta que lo confirmas.
 
-Versión actual: 0.1.10 ([cambios](CHANGELOG.md)).
+Versión actual: 0.1.12 ([cambios](CHANGELOG.md)).
 
 ## Usarlo
 
@@ -16,7 +16,7 @@ Versión actual: 0.1.10 ([cambios](CHANGELOG.md)).
 4. Pulsa **Comparar**, o **Comparar todos** para ver cómo está cada proyecto. Revisa las diferencias y elige **Traer**, **Sincronizar** o **Llevar**. Los borrados y los conflictos se pueden decidir en bloque: filtra por situación o carpeta, o marca líneas. Para cambiar una sola, pulsa en su centro.
 5. Con varios proyectos: **Comparar todos** y después **Sincronizar todos…**. Antes de copiar enseña qué va a hacer con cada uno. Los que tienen conflictos se quedan para que los revises.
 
-En el otro equipo, configura el mismo destino y **el mismo nombre**. Todos los equipos tienen que usar la 0.1.8 o posterior: las anteriores tratan una carpeta normal como un proyecto y no copian todo.
+En el otro equipo, abre **Buscar proyectos > En los destinos**, añade la misma conexión y trae lo que quieras: queda ya con el mismo nombre y destino. Si lo configuras a mano, usa el mismo destino y **el mismo nombre**. Todos los equipos tienen que usar la 0.1.8 o posterior: las anteriores tratan una carpeta normal como un proyecto y no copian todo.
 
 Si todavía no hay proyectos, **Ver una demostración** copia archivos inventados.
 
@@ -28,6 +28,7 @@ Si todavía no hay proyectos, **Ver una demostración** copia archivos inventado
 copia estado --todos      # cómo está cada proyecto
 copia traer --simular     # qué traería, sin tocar nada
 copia sincronizar --todos # todos los proyectos, menos los que tienen conflictos
+copia buscar --destinos   # qué hay en los destinos que no esté en este equipo
 copia programar --cada dia --a 20:00 # lo mismo, solo, cada día
 copia sincronizar --borrar --en web/antiguo   # propaga los borrados, solo de esa carpeta
 copia ayuda               # todas las órdenes
@@ -55,6 +56,8 @@ Pásale el enlace a la última versión en GitHub o el `.zip` de `dist/`, nunca 
 ## Descargar
 
 Última versión: <https://github.com/Rolmer666/CopiaInteligente/releases/latest>
+
+**Para equipos sin el programa:** `CopiaInteligente-PowerShell`, en esa misma página, sube proyectos a un NAS por SFTP con las mismas reglas. Necesita WinSCP. Instrucciones en [powershell/README.md](powershell/README.md).
 
 ## Documentación
 

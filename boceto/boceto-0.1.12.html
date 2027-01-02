@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Copia inteligente · prototipo 0.1.12</title>
+<link rel="icon" href="logo/logo.png">
+<style>
+:root{--bg:#202020;--side:#2c2c2c;--card:#2b2b2b;--ctl:#343434;--line:#151515;--tx:#fff;--tx2:#c2c2c2;--ac:#4cc2ff;--onac:#00202e;--sel:#344d5a;
+--azul:#22344a;--azul2:#1f5288;--amb:#40321d;--amb2:#7d5713;--ver:#20382a;--ver2:#22703e;--roj:#452627;--roj2:#8c3135}
+[data-theme=light]{--bg:#f6f6f6;--side:#ececec;--card:#fff;--ctl:#fbfbfb;--line:#c9c9c9;--tx:#1b1b1b;--tx2:#555;--ac:#0067c0;--onac:#fff;--sel:#d3e4f1;
+--azul:#edf4fc;--azul2:#8fb6df;--amb:#fdf6e8;--amb2:#d9ae63;--ver:#eef8f1;--ver2:#8cc7a0;--roj:#fdf0f0;--roj2:#dd9c9e}
+[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.4 "Segoe UI Variable Text","Segoe UI",sans-serif;height:100vh;display:grid;grid-template-columns:250px minmax(0,1fr)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;background:var(--ctl);border:1.5px solid var(--line);border-radius:6px;padding:7px 14px}
+button:hover:not(:disabled){filter:brightness(1.12)}[data-theme=light] button:hover:not(:disabled){filter:brightness(.96)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:2px solid var(--tx);outline-offset:2px}
+input[type=time],input[type=number],select{background:var(--ctl);border:1.5px solid var(--line);border-radius:6px;padding:7px 10px}
+.pri{background:var(--ac);color:var(--onac);border-color:transparent}
+.mut{color:var(--tx2);font-size:12px}.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.sp{flex:1}
+aside{background:var(--side);padding:14px 12px;display:flex;flex-direction:column;overflow:auto}aside .logo{width:36px}
+.act{background:var(--ctl);border-radius:8px;padding:12px 14px;margin:12px 0 14px}
+nav button{display:flex;width:100%;border:0;background:none;padding:10px 12px;margin:1px 0;border-radius:4px;text-align:left}
+nav button[aria-current]{background:var(--sel);font-weight:600}nav .new{margin-left:auto;font-size:11px;font-weight:400;color:var(--tx2)}
+.demo{border-top:1px solid #8884;padding-top:12px;display:grid;gap:6px}.demo button{font-size:12.5px;padding:6px}
+main{overflow:auto;padding:22px 26px 30px}main>.in{max-width:1000px}
+h1{font-size:26px;margin:0 0 2px;font-weight:600}h2{font-size:16px;margin:0;font-weight:600}h3{font-size:14px;margin:22px 0 8px}
+.box{border:1.5px solid var(--line);background:var(--card);border-radius:7px;padding:14px 16px;margin:0 0 12px}
+.ver{background:var(--ver);border-color:var(--ver2)}.amb{background:var(--amb);border-color:var(--amb2)}.roj{background:var(--roj);border-color:var(--roj2)}.azul{background:var(--azul);border-color:var(--azul2)}
+.dat{display:grid;grid-template-columns:1fr 1fr 1.5fr;gap:10px;margin:12px 0}.dat>div{border:1.5px solid var(--line);border-radius:6px;padding:8px 12px;min-width:0}
+.dat .ver{border-color:var(--ver2)}.dat .amb{border-color:var(--amb2)}.dat .roj{border-color:var(--roj2)}.dat b{display:block;font-weight:600}
+.pausa .dat{opacity:.55}
+.inte{display:flex;align-items:center;gap:8px;cursor:pointer}.inte input{width:18px;height:18px;margin:0;accent-color:var(--ac)}
+.reg{padding:0}.reg>div{display:grid;grid-template-columns:110px minmax(0,1fr) minmax(0,1.6fr) auto;gap:14px;align-items:center;padding:9px 16px}.reg>div+div{border-top:1px solid #8884}
+.tag{border:1.5px solid var(--line);border-radius:5px;padding:2px 8px;font-size:12px;white-space:nowrap}.tag.ver{border-color:var(--ver2)}.tag.amb{border-color:var(--amb2)}.tag.roj{border-color:var(--roj2)}
+dialog{background:var(--bg);color:var(--tx);border:1.5px solid var(--line);border-radius:8px;padding:22px;width:620px;max-width:92vw}dialog::backdrop{background:#0009}
+fieldset{border:0;padding:0;margin:16px 0 0;min-width:0}legend{padding:0;font-weight:600;margin-bottom:8px}
+.ops{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.ops.dos{grid-template-columns:1fr 1fr}
+.op{position:relative;border:1.5px solid var(--line);background:var(--ctl);border-radius:6px;padding:10px 12px}
+.op input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}.op b{display:block;font-weight:600}
+.op:has(:checked){background:var(--azul);border-color:var(--ac)}.op:has(:checked) b::before{content:"✓ "}.op:has(:focus-visible){outline:2px solid var(--tx);outline-offset:2px}
+.det{margin-top:10px;min-height:38px}ul{margin:6px 0 0;padding-left:20px}
+pre{font:13px/1.55 Consolas,monospace;margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.toast{position:fixed;right:18px;bottom:18px;width:370px;max-width:92vw;background:var(--card);border:1.5px solid var(--line);border-radius:8px;padding:14px 16px;box-shadow:0 8px 28px #0008;z-index:5}
+.toast img{width:18px}.toast .cerrar{border:0;background:none;padding:0 6px}
+@media(max-width:900px){.dat,.ops,.ops.dos{grid-template-columns:1fr}.reg>div{grid-template-columns:90px 1fr}}
+@media(max-width:700px){body{grid-template-columns:1fr;height:auto}}
+.tabs{display:flex;gap:8px;margin:14px 0}.tabs button[aria-pressed=true]{background:var(--azul);border-color:var(--ac);font-weight:600}
+.con{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:7px 0}.con+.con{border-top:1px solid #8884}
+.con input,.item input{width:18px;height:18px;margin:0;accent-color:var(--ac)}
+.item{display:grid;grid-template-columns:20px 42px minmax(0,1fr) minmax(0,270px) 108px;gap:12px;align-items:center;padding:9px 12px;margin-bottom:6px}
+.emb{width:42px;height:42px;border-radius:7px;display:grid;place-items:center;color:#fff;font-weight:600}
+.est{border:1.5px solid var(--line);border-radius:6px;padding:6px 12px}.est.ver{border-color:var(--ver2)}.est.amb{border-color:var(--amb2)}.est.azul{border-color:var(--azul2)}.est b{display:block;font-weight:600}
+.ya{border-left:5px solid var(--ac)}.corta{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fil{margin:0 0 8px}.fil button[aria-pressed=true]{border-color:var(--tx);font-weight:600}
+.pie{position:sticky;bottom:-30px;background:var(--bg);padding:12px 0;border-top:1px solid #8884;margin-top:12px}
+input[type=text]{background:var(--ctl);border:1.5px solid var(--line);border-radius:6px;padding:7px 10px;width:100%}
+.lista{max-height:250px;overflow:auto;margin:14px 0}.lista>div{padding:9px 0}.lista>div+div{border-top:1px solid #8884}
+@media(max-width:900px){.item{grid-template-columns:20px 42px minmax(0,1fr)}.item .est,.item>button,.item>.hueco{grid-column:3}}
+</style>
+</head>
+<body>
+<aside>
+  <div class="row" style="flex-wrap:nowrap"><img class="logo" src="logo/logo.png" alt=""><div><b>Copia inteligente</b><div class="mut">prototipo 0.1.12</div></div></div>
+  <div class="act"><span class="mut">Proyecto activo</span><br><b>Proyecto web</b><div class="mut">NAS de casa</div></div>
+  <nav aria-label="Secciones" id="nav"><button disabled>Proyectos y carpetas</button><button data-v="pro" aria-current="page">Buscar proyectos <span class="new">cambia</span></button><button disabled>Copias programadas</button><button disabled>Historial y versiones</button><button data-v="cli">Línea de comandos <span class="new">cambia</span></button></nav>
+  <div class="sp"></div>
+  <div class="demo"><span class="mut">Solo en el prototipo: ver cómo queda…</span>
+    <button data-e="nuevas">Hay carpetas nuevas</button><button data-e="nada">Nada nuevo</button><button data-e="falla">Un destino no responde</button><button data-e="estreno">Equipo recién estrenado</button><button id="tema">Claro / oscuro</button></div>
+</aside>
+<main>
+<div class="in" id="pro">
+  <h1>Buscar proyectos</h1><div class="mut">Datos inventados. El prototipo no se conecta a nada ni copia nada.</div>
+  <div class="tabs" role="group" aria-label="Dónde buscar"><button data-t="equipo" aria-pressed="false">En este equipo</button><button data-t="destinos" aria-pressed="true">En los destinos</button></div>
+  <div id="equipo" hidden class="box">Aquí sigue la búsqueda de ahora, sin cambios.</div>
+  <div id="destinos">
+    <p style="margin:0 0 12px">Mira qué hay en tus destinos que todavía no tienes aquí. Mirar no copia ni cambia nada.</p>
+    <div class="box"><div id="cons"></div><div class="row" style="margin-top:10px"><button data-a="conexion">Añadir conexión…</button><button class="pri" data-a="mirar" id="mirar">Mirar en los destinos</button></div></div>
+    <div class="row fil" id="filtros"></div><div id="lista"></div>
+    <div class="row pie"><span class="mut" id="estado" role="status"></span><span class="sp"></span><button data-a="todas" id="todas">Todas</button><button class="pri" data-a="traer" id="traer">Traer las marcadas…</button></div>
+  </div>
+</div>
+<div class="in" id="cli" hidden><h1>Línea de comandos</h1><p>Lo mismo desde <code>copia.exe</code>. Cada carpeta nueva sale con la orden exacta para traerla.</p><div class="box"><pre id="ayuda"></pre></div><h3>Lo que responde <code>copia buscar --destinos</code></h3><div class="box"><pre id="salida"></pre></div></div>
+</main>
+<dialog id="dlg" aria-labelledby="dt"></dialog>
+<script>
+const $=i=>document.getElementById(i),N=(n,u,v)=>n==1?`1 ${u}`:`${n} ${v}`;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const COL=['#5B6785','#A8451A','#2E7D5B','#7B3FB3','#0067C0'],color=n=>COL[[...n].reduce((a,c)=>a+c.charCodeAt(0),0)%5];
+const NAS={id:'nas',n:'NAS de casa',r:'\\\\nas\\copias'},SRV={id:'srv',n:'Servidor SFTP',r:'copias@servidor.ejemplo:/copias'};
+// clase: proyecto, carpeta o null si no tiene copia.md. aqui: está en la aplicación. existe: hay una carpeta sin añadir con ese nombre.
+const DATOS=()=>[
+ {n:'Recetas',clase:'proyecto',con:['nas'],cuando:'Hoy a las 17:30',desde:'PORTATIL',arch:212,mb:48},
+ {n:'Facturas 2026',clase:'carpeta',con:['nas','srv'],cuando:'Ayer a las 20:00',desde:'SOBREMESA',arch:96,mb:310},
+ {n:'Bot de avisos',clase:'proyecto',con:['srv'],cuando:'28 de diciembre',desde:'PORTATIL',arch:57,mb:3,reserva:'PORTATIL'},
+ {n:'Notas',clase:'proyecto',con:['nas'],cuando:'30 de diciembre',desde:'PORTATIL',arch:31,mb:1,existe:true},
+ {n:'Escaneos',clase:null,con:['nas'],arch:140,mb:920},
+ {n:'Proyecto web',clase:'proyecto',con:['nas'],aqui:true},{n:'App de pedidos',clase:'proyecto',con:['srv'],aqui:true}];
+let C=[],D=[],visto=false,mirando=false,filtro='',base='D:\\Proyectos',esc0='',reloj;
+const libre=412;
+const estado=x=>x.aqui?['','Ya en este equipo','Está en tu lista']:x.existe?['amb','Ya hay una carpeta igual',`${base}\\${x.n} existe sin añadir`]:x.clase?['azul','No está en este equipo',`Última copia: ${x.cuando.toLowerCase()}, ${x.desde}`]:['amb','Sin copia.md','No la creó este programa']; 
+const grupo=x=>x.aqui?'aqui':'nueva';
+const con=id=>C.find(c=>c.id==id);
+const vivas=()=>D.filter(x=>x.con.some(i=>con(i)?.on&&!con(i).falla));
+const ver1=()=>vivas().filter(x=>!filtro||grupo(x)==filtro);
+function escena(e){clearTimeout(reloj);esc0=e;mirando=false;filtro='';visto=e!='estreno';base='D:\\Proyectos';
+ C=e=='estreno'?[]:[{...NAS,on:true},{...SRV,on:true,falla:e=='falla'}];D=DATOS();if(e=='nada')D=D.filter(x=>x.aqui);if(e=='estreno')D.forEach(x=>{x.aqui=x.existe=false;x.cuando??='Ayer a las 20:00';x.desde??='PORTATIL';x.arch??=180;x.mb??=25});pintar()}
+function pintar(){
+ $('cons').innerHTML=C.length?C.map(c=>`<div class="con"><input type="checkbox" data-c="${c.id}" ${c.on?'checked':''} ${mirando?'disabled':''} aria-label="Mirar en ${c.n}"><div><b>${c.n}</b><div class="mut corta">${esc(c.r)}</div></div>${mirando&&c.on?'<span class="tag azul">Mirando…</span>':c.falla&&visto&&c.on?'<span class="tag roj">No responde</span>':visto&&c.on?'<span class="tag ver">Mirado</span>':''}</div>`).join(''):'<b>Este equipo todavía no tiene ninguna conexión.</b><div>Añade la que usan tus otros equipos y podrás traer de una vez lo que haya en ella.</div>';
+ $('mirar').textContent=mirando?'Parar':visto?'Volver a mirar':'Mirar en los destinos';$('mirar').disabled=!C.some(c=>c.on);$('mirar').hidden=!C.length;
+ const v=visto&&!mirando?vivas():[],nue=v.filter(x=>!x.aqui);if(filtro&&!v.some(x=>grupo(x)==filtro))filtro='';
+ $('filtros').innerHTML=v.length?[['','Todas',v.length],['nueva','No están aquí',nue.length],['aqui','Ya en este equipo',v.length-nue.length]].filter(f=>f[2]).map(f=>`<button data-f="${f[0]}" aria-pressed="${filtro==f[0]}">${f[1]}  ${f[2]}</button>`).join(''):'';
+ const fila=x=>{const[c,t,s]=estado(x);return`<div class="box item ${x.aqui?'ya':''}">${x.aqui?'<span class="hueco"></span>':`<input type="checkbox" data-m="${x.n}" ${x.m?'checked':''} aria-label="Marcar ${x.n}">`}<div class="emb" style="background:${color(x.n)}">${x.n.slice(0,2).toUpperCase()}</div><div><b>${x.n}</b><div class="row" style="gap:6px;margin-top:3px"><span class="tag">${x.clase=='proyecto'?'Proyecto':x.clase?'Carpeta normal':'Sin identificar'}</span>${x.reserva?`<span class="tag amb">Reservado para ${x.reserva}</span>`:''}</div><div class="mut" style="margin-top:3px">${x.con.map(i=>con(i)?.n).filter(Boolean).join(' y ')}</div></div><div class="est ${c}"><b>${t}</b><span class="mut">${esc(s)}</span></div>${x.aqui?'<span class="hueco"></span>':`<button data-a="una" data-n="${x.n}">${x.existe?'Enlazar…':'Traer…'}</button>`}</div>`};
+ const l=ver1(),g=(k,t)=>{const y=l.filter(x=>grupo(x)==k);return y.length?`<h3>${t} <span class="mut">${y.length}</span></h3>${y.map(fila).join('')}`:''};
+ const caidas=C.filter(c=>c.on&&c.falla);
+ $('lista').innerHTML=!visto||mirando?'':(caidas.length?`<div class="box roj row"><span><b>${caidas.map(c=>c.n).join(', ')}</b> no responde. Lo que haya allí no sale en la lista.</span><span class="sp"></span><button data-a="mirar">Reintentar</button></div>`:'')+(nue.length?'':`<div class="box ver"><b>No hay nada nuevo.</b> Todo lo que hay en ${caidas.length?'los destinos que responden':'tus destinos'} ya está en este equipo.</div>`)+g('nueva','No están en este equipo')+g('aqui','Ya en este equipo');
+ $('estado').textContent=mirando?'Mirando en los destinos…':visto?`${N(nue.length,'carpeta nueva','carpetas nuevas')} de ${v.length}. Mirado hoy a las 18:10.`:'Todavía no se ha mirado.';
+ marcas();salidaCli()}
+const marcables=()=>visto&&!mirando?ver1().filter(x=>!x.aqui):[],marcadas=()=>vivas().filter(x=>x.m&&!x.aqui);
+function marcas(){const n=visto&&!mirando?marcadas().length:0,p=marcables();$('todas').disabled=!p.length;$('todas').textContent=p.length&&p.every(x=>x.m)?'Ninguna':'Todas';$('traer').disabled=!n;$('traer').textContent=n?`Traer ${N(n,'marcada','marcadas')}…`:'Traer las marcadas…'}
+function mirar(){if(mirando){clearTimeout(reloj);mirando=false;return pintar()}mirando=true;pintar();reloj=setTimeout(()=>{mirando=false;visto=true;pintar()},900)}
+function abrir(h){$('dlg').innerHTML=h;const n=$('dlg').querySelector('[data-no]');if(n)n.onclick=()=>$('dlg').close();if(!$('dlg').open)$('dlg').showModal()}
+function traer(L){
+ const pinta=()=>{const co=L.filter(x=>!x.existe),t=co.reduce((a,x)=>a+x.arch,0),mb=co.reduce((a,x)=>a+x.mb,0),ex=L.some(x=>x.existe),sin=L.filter(x=>!x.clase),res=L.filter(x=>x.reserva);
+ abrir(`<form id="f"><h2 id="dt">${L.length==1?(ex?'Enlazar':'Traer')+' «'+L[0].n+'»':`Traer ${L.length} carpetas`}</h2>
+ <fieldset><legend><label for="base">Guardar dentro de</label></legend><div class="row" style="flex-wrap:nowrap"><input type="text" id="base" value="${esc(base)}" required><button type="button" id="exa">Examinar…</button></div></fieldset>
+ <div class="lista">${L.map(x=>`<div><div class="row"><b>${x.n}</b><span class="sp"></span><span class="mut">${x.arch} archivos · ${x.mb} MB · desde ${con(x.con.find(i=>con(i)?.on&&!con(i).falla)).n}</span></div><div class="mut ruta" data-n="${x.n}">${esc(base+'\\'+x.n)}</div></div>`).join('')}</div>
+ ${ex?`<div class="box amb"><b>${L.filter(x=>x.existe).map(x=>x.n).join(', ')}</b>: esa carpeta ya existe aquí. No se copia nada encima: se añade a la lista y ves las diferencias antes de decidir.</div>`:''}
+ ${sin.length?`<div class="box amb"><b>${sin.map(x=>x.n).join(', ')}</b>: no tiene copia.md. Se trae como carpeta normal, con todo su contenido, y se le crea uno.</div>`:''}
+ ${res.length?`<div class="box azul"><b>${res.map(x=>x.n).join(', ')}</b>: reservado para ${res[0].reserva}. Puedes traerlo, pero no subir cambios hasta que lo libere.</div>`:''}
+ <div class="mut">Se copiarán ${t} archivos y ${mb>=1000?(mb/1000).toFixed(1).replace('.',',')+' GB':mb+' MB'}. Quedan ${libre} GB libres. En los destinos no se borra nada.</div>
+ <div class="row" style="margin-top:18px"><button type="button" id="solo">Solo añadir a la lista</button><span class="sp"></span><button type="button" data-no>Cancelar</button><button class="pri">${L.every(x=>x.existe)?'Añadir y comparar':'Traer ahora'}</button></div></form>`);
+ $('base').oninput=()=>{base=$('base').value.replace(/\\+$/,'');document.querySelectorAll('.ruta').forEach(r=>r.textContent=base+'\\'+r.dataset.n)};
+ $('exa').onclick=()=>{$('base').value='E:\\Trabajo';$('base').oninput()};
+ $('solo').onclick=()=>fin(L,false);$('f').onsubmit=e=>{e.preventDefault();fin(L,true)}};pinta()}
+function fin(L,ya){const ex=L.filter(x=>x.existe),co=L.filter(x=>!x.existe);L.forEach(x=>{x.aqui=true;x.m=false;x.existe=false;x.clase??='carpeta'});pintar();
+ abrir(`<h2 id="dt">${ya&&co.length?'Traído':'Añadido a la lista'}</h2><div class="box ver" style="margin-top:14px">${!ya?`${N(L.length,'carpeta añadida','carpetas añadidas')}. No se ha copiado nada: cuando quieras, pulsa «Traer» en su pantalla.`:(co.length?`<div><b>${co.map(x=>x.n).join(', ')}</b>: ${co.reduce((a,x)=>a+x.arch,0)} archivos copiados y comprobados.</div>`:'')+(ex.length?`<div><b>${ex.map(x=>x.n).join(', ')}</b>: añadida sin copiar nada. Revisa las diferencias.</div>`:'')}</div><div class="row"><span class="sp"></span>${ya&&ex.length?'<button data-no>Revisar diferencias</button>':''}<button class="pri" onclick="$('dlg').close()">Cerrar</button></div>`)}
+document.querySelector('main').onclick=e=>{const b=e.target.closest('button,input');if(!b)return;const d=b.dataset;
+ if(d.t){document.querySelectorAll('[data-t]').forEach(x=>x.setAttribute('aria-pressed',x==b));$('equipo').hidden=d.t!='equipo';$('destinos').hidden=d.t!='destinos'}
+ if(d.c){con(d.c).on=b.checked;pintar();document.querySelector(`[data-c=${d.c}]`).focus()}
+ if(d.m){D.find(x=>x.n==d.m).m=b.checked;marcas()}
+ if(d.f!=null){filtro=d.f;pintar()}
+ if(d.a=='mirar')mirar();if(d.a=='una')traer([D.find(x=>x.n==d.n)]);if(d.a=='traer')traer(marcadas());
+ if(d.a=='todas'){const p=marcables(),m=p.some(x=>!x.m);p.forEach(x=>x.m=m);pintar()}
+ if(d.a=='conexion'){abrir(`<h2 id="dt">Añadir conexión</h2><p>En el programa se abre la misma ventana que ya usas en «Destinos…»: carpeta, carpeta compartida o SFTP, con «Probar conexión».</p><div class="row"><span class="sp"></span><button data-no>Cancelar</button><button class="pri" id="si">${C.length?'Entendido':'Añadir NAS de casa'}</button></div>`);$('si').onclick=()=>{$('dlg').close();if(!C.length){C=[{...NAS,on:true}];mirar()}}}};
+function ver(v){['pro','cli'].forEach(x=>{$(x).hidden=x!=v;const b=document.querySelector(`[data-v=${x}]`);x==v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')})}
+$('nav').onclick=e=>{const b=e.target.closest('[data-v]');if(b)ver(b.dataset.v)};
+document.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{ver('pro');escena(b.dataset.e)});
+$('tema').onclick=()=>{const d=document.documentElement;d.dataset.theme=d.dataset.theme=='dark'?'light':'dark'};
+$('ayuda').textContent=`copia buscar --destinos [conexión]
+Dice qué hay en los destinos que no está en este equipo.
+Sin conexión, mira en todas las configuradas. No cambia nada.
+
+copia anadir <carpeta> --destino <conexión> --nombre <nombre> --traer
+  --traer    nuevo: crea la carpeta si no existe y trae el contenido.
+             Si ya existe y tiene archivos, solo la añade y enseña
+             las diferencias.`;
+function salidaCli(){const v=vivas(),n=v.filter(x=>!x.aqui);$('salida').textContent=!C.length?'No hay ninguna conexión configurada. Di cuál: copia buscar --destinos "\\\\servidor\\copias"':C.filter(c=>c.on&&c.falla).map(c=>`AVISO: ${c.n} no responde.\n\n`).join('')+(n.length?`${N(n.length,'carpeta','carpetas')} que no ${n.length==1?'está':'están'} en este equipo\n\n`+n.map(x=>{const c=con(x.con.find(i=>con(i)?.on&&!con(i).falla));return`${x.n} · ${x.clase||'sin copia.md'}${x.cuando?` · última copia: ${x.cuando.toLowerCase()}, ${x.desde}`:''}\n  copia anadir "${base}\\${x.n}" --destino "${c.r}" --nombre "${x.n}" --traer`}).join('\n\n'):'No hay nada nuevo en los destinos.')}
+// ?paso=n abre un estado concreto, para las capturas. El 9 prueba el prototipo.
+const paso=+new URLSearchParams(location.search).get('paso'),pul=q=>document.querySelector(q).click();
+escena({3:'falla',4:'nada',5:'estreno'}[paso]||'nuevas');
+if(paso==2){pul('#todas');pul('#traer')}
+if(paso==6)ver('cli');if(paso==7)pul('#tema');
+if(paso==9){const r=[],ok=(n,c)=>r.push((c?'BIEN ':'MAL ')+n);
+ ok('5 nuevas y 2 ya aquí',marcables().length==5&&vivas().length==7);ok('sin marcar no se trae',$('traer').disabled);
+ pul('[data-f=aqui]');ok('filtro',ver1().length==2);pul('[data-f=""]');
+ pul('#todas');ok('marca todas',marcadas().length==5);pul('#todas');ok('desmarca',!marcadas().length);
+ pul('[data-m=Recetas]');pul('#traer');$('base').value='E:\\Otra';$('base').oninput();ok('cambia la ruta',document.querySelector('.ruta').textContent=='E:\\Otra\\Recetas');$('f').requestSubmit();ok('traída pasa a este equipo',D[0].aqui&&marcables().length==4);$('dlg').close();
+ pul('[data-n=Notas]');ok('si existe, no copia encima',$('dlg').textContent.includes('No se copia nada encima'));$('f').requestSubmit();ok('solo añadida',$('dlg').textContent.includes('sin copiar nada'));$('dlg').close();
+ pul('#todas');pul('#traer');ok('el total no cuenta las que ya existen',$('dlg').textContent.includes('Se copiarán 293 archivos'));$('dlg').close();pul('#todas');
+ pul('[data-n=Escaneos]');ok('avisa sin copia.md',$('dlg').textContent.includes('no tiene copia.md'));$('dlg').close();
+ pul('[data-c=srv]');ok('quitar destino oculta lo suyo',!vivas().some(x=>x.n=='Bot de avisos')&&vivas().some(x=>x.n=='Facturas 2026'));
+ escena('falla');ok('avisa del que no responde',$('lista').textContent.includes('no responde')&&$('salida').textContent.includes('AVISO'));
+ escena('nada');ok('nada nuevo',$('lista').textContent.includes('No hay nada nuevo')&&$('todas').disabled);
+ escena('estreno');ok('sin conexiones',$('mirar').hidden);pul('[data-a=conexion]');pul('#si');ok('conexión añadida y mirando',C.length==1&&mirando);
+ document.body.innerHTML='<pre id="pr">'+r.join('\n')+'</pre>'}
+</script>
+</body>
+</html>

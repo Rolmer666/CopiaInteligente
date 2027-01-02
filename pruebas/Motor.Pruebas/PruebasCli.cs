@@ -151,6 +151,25 @@ static class PruebasCli
             Sale("proyectos dice la reserva", 0, "reservado para PORTATIL", "proyectos"); x = C("buscar", base2); Si("buscar: los añadidos, primero", x.cod == 0 && x.sal.LastIndexOf("Copiado") < x.sal.IndexOf("Sin añadir"), x);
             Si("manual: automatizar", File.ReadAllText(A("ta", "copia.md")).Contains("#### Automatizar") && Manual.Texto.Contains("programar --cada dia"), x);
         }
+        // Lo que hay en los destinos.
+        {
+            Ajustes.Carpeta = datos; foreach (var p in Ajustes.Cargar().Proyectos) C("quitar", p.Nombre);
+            string nas = Path.Combine(raiz, "nas"), pc2 = Path.Combine(raiz, "pc2"), aqui = Path.Combine(raiz, "aqui"); void Pon(string f, string t) { Directory.CreateDirectory(Path.GetDirectoryName(f)!); File.WriteAllText(f, t); }
+            Sale("destinos: sin conexiones", 5, "No hay ninguna conexión", "buscar", "--destinos");
+            foreach (var n in new[] { "ra", "rb", "rc" }) Pon(Path.Combine(pc2, n, "sub", "a.txt"), n); Directory.CreateDirectory(nas); Pon(Path.Combine(nas, "suelta", ".env"), "z");
+            foreach (var n in new[] { "ra", "rb", "rc" }) { C("anadir", Path.Combine(pc2, n), "--destino", nas); C("llevar", n, "--si"); if (n != "rc") C("quitar", n); }
+            string fb = Path.Combine(nas, "rb", "copia.md"); File.WriteAllText(fb, File.ReadAllText(fb).Replace("permitido: cualquiera", "permitido: solo llevar"));
+            x = C("buscar", "--destinos", "--json"); var lj = J(x).GetProperty("carpetas").EnumerateArray().ToList(); JsonElement De(string n) => lj.Single(y => y.GetProperty("nombre").GetString() == n);
+            Si("destinos: lista", x.cod == 0 && lj.Count == 4 && De("ra").GetProperty("sePuedeTraer").GetBoolean() && !De("rb").GetProperty("sePuedeTraer").GetBoolean() && De("rc").GetProperty("enEsteEquipo").GetString() != null && De("suelta").GetProperty("clase").GetString() == "Sin identificar", x);
+            Sale("destinos: en texto", 0, "--nombre \"ra\" --traer", "buscar", "--destinos", nas); Sale("destinos: no responde", 3, "No hay nada nuevo en los destinos que responden", "buscar", "--destinos", Path.Combine(raiz, "no-hay"));
+            string ra = Path.Combine(aqui, "ra"); Sale("traer sin destino", 5, "de dónde", "anadir", ra, "--traer"); Sale("traer lo que no está", 5, "No hay ninguna carpeta", "anadir", Path.Combine(aqui, "zz"), "--destino", nas, "--traer"); Si("no deja carpetas vacías", !Directory.Exists(aqui), x);
+            Sale("traer", 0, "Traído", "anadir", ra, "--destino", nas, "--traer"); Si("traído", Hay2(Path.Combine(ra, "sub", "a.txt"), "ra") && File.Exists(Path.Combine(ra, "copia.md")), x); Sale("traído: al día", 0, "Al día", "estado", "ra");
+            Sale("traer otra vez", 5, "Ya hay otro proyecto con ese nombre", "anadir", Path.Combine(aqui, "otro"), "--nombre", "ra", "--destino", nas, "--traer"); Sale("traer lo que no se deja", 5, "solo permite llevar", "anadir", Path.Combine(aqui, "rb"), "--destino", nas, "--traer");
+            C("quitar", "ra"); Directory.Delete(ra, true); Sale("traer tras borrar la carpeta", 0, "Traído", "anadir", ra, "--destino", nas, "--traer"); Si("no pasa por borrado", Hay2(Path.Combine(ra, "sub", "a.txt"), "ra"), x);
+            C("quitar", "ra"); File.WriteAllText(Path.Combine(ra, "sub", "a.txt"), "mío"); Sale("traer con la carpeta ocupada", 2, "ya tenía archivos", "anadir", ra, "--destino", nas, "--traer"); Si("no la pisa", Hay2(Path.Combine(ra, "sub", "a.txt"), "mío") && Hay2(Path.Combine(nas, "ra", "sub", "a.txt"), "ra"), x);
+            Sale("traer sin copia.md", 0, "Traído", "anadir", Path.Combine(aqui, "suelta"), "--destino", nas, "--traer"); Si("entera, como carpeta normal", Hay2(Path.Combine(aqui, "suelta", ".env"), "z") && File.ReadAllText(Path.Combine(nas, "suelta", "copia.md")).Contains("Clase: carpeta normal"), x);
+            bool Hay2(string f, string t) => File.Exists(f) && File.ReadAllText(f) == t;
+        }
         Console.WriteLine($"RESULTADO CLI: {bien} bien, {mal} fallos");
         return mal == 0 ? 0 : 1;
     }

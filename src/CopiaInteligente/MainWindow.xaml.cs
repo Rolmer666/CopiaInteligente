@@ -53,6 +53,7 @@ public partial class MainWindow : Window
         if (args.Length == 3 && args[1] == "--sincronizar") ContentRendered += async (_, _) => await ProbarSync(args[2]);
         if (args.Length == 4 && args[1] == "--buscar") ContentRendered += async (_, _) => await ProbarBusqueda(args[2], args[3]);
         if (args.Length == 3 && args[1] == "--dialogos") ContentRendered += async (_, _) => await ProbarDialogos(args[2]);
+        if (args.Length == 3 && args[1] == "--destinos") ContentRendered += async (_, _) => await ProbarDestinos(args[2]);
         if (args.Length == 3 && args[1] == "--carpetas") ContentRendered += async (_, _) => await ProbarCarpetas(args[2]);
         if (args.Length == 3 && args[1] == "--programadas") ContentRendered += async (_, _) => await ProbarProgramadas(args[2]);
         if (args.Length == 3 && args[1] == "--medir") ContentRendered += async (_, _) => await Medir(args[2]);
@@ -77,6 +78,7 @@ public partial class MainWindow : Window
         VistaDiff.Visibility = diff ? Visibility.Visible : Visibility.Collapsed;
         VistaBuscar.Visibility = NavBuscar.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
         VistaProj.Visibility = NavProj.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+        if (NavBuscar.IsChecked == true) PintarRemotas();
     }
 
     void IrABuscar(object s, RoutedEventArgs e) => NavBuscar.IsChecked = true;

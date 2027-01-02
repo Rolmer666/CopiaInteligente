@@ -30,13 +30,13 @@
     </DataTemplate>
   </Window.Resources>
   <Border x:Name="Raiz" Background="{DynamicResource SolidBackgroundFillColorBaseBrush}"><StackPanel Margin="22">
-    <DockPanel Margin="0,0,0,4"><local:Emblema x:Name="Emblema" Width="46" Height="46" Margin="0,0,14,0"/><StackPanel><TextBlock Text="Nombre del proyecto en el destino" Style="{StaticResource Sub}"/>
+    <DockPanel x:Name="PanelNombre" Margin="0,0,0,4"><local:Emblema x:Name="Emblema" Width="46" Height="46" Margin="0,0,14,0"/><StackPanel><TextBlock Text="Nombre del proyecto en el destino" Style="{StaticResource Sub}"/>
     <TextBox x:Name="Nombre" Margin="0,4,0,0"/></StackPanel></DockPanel>
-    <TextBlock Text="Tiene que ser el mismo en todos los equipos que compartan este proyecto." Style="{StaticResource Sub}" Margin="0,0,0,14"/>
-    <Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="16"/><ColumnDefinition/></Grid.ColumnDefinitions>
+    <TextBlock x:Name="NotaNombre" Text="Tiene que ser el mismo en todos los equipos que compartan este proyecto." Style="{StaticResource Sub}" Margin="0,0,0,14"/>
+    <Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition x:Name="Hueco" Width="16"/><ColumnDefinition x:Name="ColDos"/></Grid.ColumnDefinitions>
       <ContentControl x:Name="Uno" ContentTemplate="{StaticResource Destino}" Focusable="False"/><ContentControl x:Name="Dos" Grid.Column="2" ContentTemplate="{StaticResource Destino}" Focusable="False"/></Grid>
-    <TextBlock Text="Elige una conexión que ya tengas o crea una nueva: cada proyecto va en su propia carpeta. Se usa el primero que responda. Si la carpeta no existe, te pregunta si la crea. Al guardar se crea copia.md en el proyecto, si no existe, con las opciones de la copia explicadas para tu IA." Style="{StaticResource Sub}" Margin="0,14,0,14"/>
-    <DockPanel><Button Content="Intercambiar prioridad" Click="Intercambiar"/>
+    <TextBlock x:Name="NotaFinal" Text="Elige una conexión que ya tengas o crea una nueva: cada proyecto va en su propia carpeta. Se usa el primero que responda. Si la carpeta no existe, te pregunta si la crea. Al guardar se crea copia.md en el proyecto, si no existe, con las opciones de la copia explicadas para tu IA." Style="{StaticResource Sub}" Margin="0,14,0,14"/>
+    <DockPanel><Button x:Name="BotonCambio" Content="Intercambiar prioridad" Click="Intercambiar"/>
       <StackPanel Orientation="Horizontal" HorizontalAlignment="Right"><Button Content="Cancelar" IsCancel="True" Margin="0,0,8,0"/><Button Content="Guardar" Click="Guardar" Background="{DynamicResource AccentFillColorDefaultBrush}" Foreground="{DynamicResource TextOnAccentFillColorPrimaryBrush}"/></StackPanel></DockPanel>
   </StackPanel></Border>
 </Window>

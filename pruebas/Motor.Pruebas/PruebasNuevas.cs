@@ -36,6 +36,25 @@ static class PruebasNuevas
             b.Si(R("a.txt", traer: false) == null && R("b.txt", llevar: false) == null && Decisiones.EnBloque(b.Linea(c, "a.txt"), Decision.Ambos, true, false) == null, "se salta copia.md");
             b.Si(Decisiones.EnBloque(b.Linea(c, "a.txt"), Decision.Propagar, true, true) == null, "una decisión de otro grupo no vale");
         }),
+        ("Destinos: qué hay, sin lo del programa ni lo del servidor", b =>
+        {
+            b.Base("a.txt", "v1"); void D(string f, string t = "x") { string r = Path.Combine(b.Destino, f); Directory.CreateDirectory(Path.GetDirectoryName(r)!); File.WriteAllText(r, t); }
+            D("sin/a.txt"); D("sin/.env", "xx"); D("ajeno/copia.md", "# Otra cosa"); D("@eaDir/x"); D("#recycle/x"); D(".oculta/x"); D("suelto.txt");
+            IAlmacen a = b.Srv == null ? new Carpeta(b.Destino, "NAS") : new Sftp("NAS", "127.0.0.1", b.Srv.Puerto, ServidorSftp.Usuario, b.Srv.Clave, ServidorSftp.Ruta(b.Destino), b.Huella);
+            using var _ = a as IDisposable;
+            var (id, hay) = Sincronizador.Inventario(a);
+            b.Si(id?.Length == 32 && string.Join(",", hay.Select(x => x.Nombre)) == "ajeno,p,sin", "lista: " + string.Join(",", hay.Select(x => x.Nombre)));
+            b.Si(hay[0] is { Hay: true, Config: null } && hay[1].Config is { Carpeta: false } && hay[1].Ultima?[1] == "PC1" && !hay[2].Hay, "fichas");
+            b.Si(Sincronizador.Medir(a, "sin", null) == (2, 3) && Sincronizador.Medir(a, "p", hay[1].Config).Archivos == 1, "medida");
+        }),
+        ("Destinos: al volver a traer a una carpeta vacía no pasa por borrado", b =>
+        {
+            b.Base("a.txt", "v1"); string id = File.ReadAllText(Path.Combine(b.Destino, "_copia-inteligente", "id.txt")).Trim();
+            File.Delete(Path.Combine(b.Local, "a.txt")); File.Delete(Path.Combine(b.Local, "copia.md"));
+            b.Caso(b.Comparar(), "a.txt", Caso.BorradoAqui, Accion.NoTocar);
+            Sincronizador.Olvidar(b.Local, "p", id, b.Datos);
+            var c = b.Comparar(); b.Caso(c, "a.txt", Caso.SoloRemoto, Accion.Bajar); b.Aplicar(c); b.EsL("a.txt", "v1"); b.TodoIgual();
+        }),
         ("En bloque: qué entra en una carpeta", b =>
         {
             b.Si(Decisiones.Dentro("web/antiguo/a.txt", "Web\\antiguo\\") && Decisiones.Dentro("web/a.txt", "./web") && Decisiones.Dentro("a.txt", ".") && Decisiones.Dentro("web/a.txt", "web/a.txt"), "falta");
