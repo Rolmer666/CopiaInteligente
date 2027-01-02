@@ -2,7 +2,7 @@
 
 ## Antes de usarlo con proyectos importantes
 
-- [ ] Probar la versión en PowerShell contra el NAS real y desde el equipo donde se va a usar
+- [ ] Comprobar en el NAS real una subida completa con la versión en PowerShell: reserva, versiones anteriores e historial. Abrir sesión y comparar ya funciona, también en el equipo donde se usa
 - [ ] Mirar y traer desde el NAS real con «En los destinos»
 - [ ] Poner la última versión a mano en los equipos que sigan con la 0.1.8 o anterior
 - [ ] Sincronizar una carpeta de prueba entre dos equipos reales
